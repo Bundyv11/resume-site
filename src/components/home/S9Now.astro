@@ -1,0 +1,58 @@
+---
+import { SITE, href, type Lang } from '../../site';
+import { HOME } from '../../i18n/home';
+import { projectsOf } from '../../lib';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const n = HOME[lang].now;
+const projects = await projectsOf(lang);
+---
+<!-- Scene 9: the old site's single-line diagram. The job is the source; every breaker is a link. -->
+<section class="scene s9" id="projects" data-scene="s9" data-tone="light" aria-labelledby="s9-h" tabindex="-1">
+  <div class="sld">
+    <div class="sld-src">
+      <h2 id="s9-h">{n.title}</h2>
+      <p class="sld-org">{n.org}</p>
+      <p class="sld-areas">
+        <svg viewBox="0 0 132 16" width="132" height="16" aria-hidden="true">
+          {[0, 1, 2, 3].map((i) => <circle cx={8 + i * 16} cy="8" r="5" />)}
+          {[0, 1, 2, 3].map((i) => <circle cx={76 + i * 16} cy="8" r="5" />)}
+        </svg>
+        <span>{n.areas}</span>
+      </p>
+    </div>
+    <div class="incoming" aria-hidden="true">
+      <svg class="tx" viewBox="0 0 24 36" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="11" r="10" />
+        <circle cx="12" cy="25" r="10" />
+      </svg>
+    </div>
+    <ul class="feeders" aria-label={n.feedersLabel} style={`--n: ${projects.length + 1}`}>
+      {projects.map((p) => (
+        <li class="feeder">
+          <a class="fd" href={href(lang, `/projects/${p.slug}/`)} data-u="19.3">
+            <span class="wire" aria-hidden="true"></span>
+            <span class="cb" aria-hidden="true"></span>
+            <span class="wire wire--load" aria-hidden="true"></span>
+            <span class="load">
+              <span class="tag">{p.data.tag}</span>
+              <span class="val">{p.data.breaker}</span>
+            </span>
+          </a>
+        </li>
+      ))}
+      <li class="feeder feeder--mail">
+        <a class="fd" href={`mailto:${SITE.email}`} data-u="19.3">
+          <span class="wire" aria-hidden="true"></span>
+          <span class="cb" aria-hidden="true"></span>
+          <span class="wire wire--load" aria-hidden="true"></span>
+          <span class="load">
+            <span class="tag">{SITE.email}</span>
+            <span class="val">{n.emailFeeder}</span>
+          </span>
+        </a>
+      </li>
+    </ul>
+  </div>
+</section>

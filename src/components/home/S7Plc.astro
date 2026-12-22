@@ -1,0 +1,64 @@
+---
+import type { Lang } from '../../site';
+import { href } from '../../site';
+import { HOME } from '../../i18n/home';
+import { UI } from '../../i18n/ui';
+import Cap from './Cap.astro';
+import { S7 } from '../../data/story';
+
+interface Props { lang: Lang; /** drawing only, for a project page */ bare?: boolean }
+const { lang, bare = false } = Astro.props;
+const c = HOME[lang].plc;
+const L = S7.railL, R = S7.railR;
+// Two rungs: motor forward (Q1) and reverse (Q2), each with a seal-in branch and an interlock.
+// Static picture = after FWD was pressed and released: Q1 holds itself on.
+const rungs = S7.rungs.map((y, i) => ({
+  y, b: y + S7.branch, i,
+  start: i === 0 ? 'FWD' : 'REV', coil: i === 0 ? 'Q1' : 'Q2', lock: i === 0 ? 'Q2' : 'Q1',
+}));
+const contact = (x: number, y: number, nc: boolean) =>
+  `M${x} ${y - 26}V${y + 26}M${x + 40} ${y - 26}V${y + 26}` + (nc ? '' : '');
+---
+<section class={`scene s7${bare ? ' bare' : ''}`} data-scene={bare ? undefined : 's7'} data-tone="light" aria-labelledby={bare ? undefined : 's7-c0'}>
+  <div class="art">
+    <svg viewBox="0 0 1000 1000" role="img" aria-label={c.svg}>
+      <title>{c.svg}</title>
+      <path class="s7-morph ln m-only" d={S7.vwave} />
+      <g class="s7-ladder">
+        <path class="s7-rail ln" d={`M${L} ${S7.top}V${S7.bottom}M${R} ${S7.top}V${S7.bottom}`} />
+        {rungs.map((r) => (
+          <g class={`s7-rung r${r.i}`} data-i={r.i}>
+            <path class="seg sa live" d={`M${L} ${r.y}H200`} />
+            <path class="ct stop live" d={contact(200, r.y, true)} />
+            <path class="slash stop-slash live" d={`M194 ${r.y + 26}L246 ${r.y - 26}`} />
+            <path class="seg sb live" d={`M240 ${r.y}H340`} />
+            <path class="ct start" d={contact(340, r.y, false)} />
+            <path class={`seg sd${r.i === 0 ? ' live' : ''}`} d={`M380 ${r.y}H430`} />
+            <path class="seg se live" d={`M290 ${r.y}V${r.b}H340`} />
+            <path class={`ct seal${r.i === 0 ? ' live' : ''}`} d={contact(340, r.b, false)} />
+            <path class={`seg sf${r.i === 0 ? ' live' : ''}`} d={`M380 ${r.b}H430V${r.y}`} />
+            <path class={`seg sg${r.i === 0 ? ' live' : ''}`} d={`M430 ${r.y}H520`} />
+            <path class={`ct lock${r.i === 0 ? ' live' : ''}`} d={contact(520, r.y, true)} />
+            <path class={`slash lock-slash${r.i === 0 ? ' live' : ' gone'}`} d={`M514 ${r.y + 26}L566 ${r.y - 26}`} />
+            <path class={`seg sh${r.i === 0 ? ' live' : ''}`} d={`M560 ${r.y}H732`} />
+            <path class={`coil${r.i === 0 ? ' live' : ''}`} d={`M748 ${r.y - 28}A34 34 0 0 0 748 ${r.y + 28}M772 ${r.y - 28}A34 34 0 0 1 772 ${r.y + 28}`} />
+            <path class={`seg si${r.i === 0 ? ' live' : ''}`} d={`M788 ${r.y}H${R}`} />
+            <g class="t24 lbl">
+              <text x="220" y={r.y - 40} text-anchor="middle">STOP</text>
+              <text x="360" y={r.y - 40} text-anchor="middle">{r.start}</text>
+              <text x="360" y={r.b + 56} text-anchor="middle">{r.coil}</text>
+              <text x="540" y={r.y - 40} text-anchor="middle">{r.lock}</text>
+              <text x="760" y={r.y - 40} text-anchor="middle">{r.coil}</text>
+            </g>
+          </g>
+        ))}
+      </g>
+      <path class="s7-scan m-only" d={`M${L} 0H${R}`} />
+    </svg>
+  </div>
+  {!bare && <div class="caps">
+    <Cap id="s7-c0" h={c.cap[0][0]} p={c.cap[0][1]} from={14.6} to={15.8} />
+    <Cap h={c.cap[1][0]} p={c.cap[1][1]} from={15.8} to={16.6}
+      link={{ href: href(lang, '/projects/plc-traffic-light/'), text: UI[lang].projectPage }} />
+  </div>}
+</section>

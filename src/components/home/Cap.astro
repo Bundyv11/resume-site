@@ -1,0 +1,11 @@
+---
+/** One caption. In the story it fades in at u = from and out at u = to; without motion it is plain text. */
+interface Props { h: string; p: string; from: number; to: number; id?: string; link?: { href: string; text: string } }
+const { h, p, from, to, id, link } = Astro.props;
+---
+<div class="cap" data-in={from} data-out={to}>
+  <h2 id={id}>{h}</h2>
+  <p>{p}</p>
+  {link && <p class="cap-link"><a href={link.href} data-u={(from + to) / 2}>{link.text}</a></p>}
+  <slot />
+</div>

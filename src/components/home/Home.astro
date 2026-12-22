@@ -1,0 +1,54 @@
+---
+import { SITE, type Lang } from '../../site';
+import { HOME } from '../../i18n/home';
+import { UI } from '../../i18n/ui';
+import { UNITS, UNIT_SVH } from '../../data/story';
+import S1Open from './S1Open.astro';
+import S2Circuit from './S2Circuit.astro';
+import S3Haier from './S3Haier.astro';
+import S4Bot from './S4Bot.astro';
+import S5Midi from './S5Midi.astro';
+import S6Mcu from './S6Mcu.astro';
+import S7Plc from './S7Plc.astro';
+import S8Field from './S8Field.astro';
+import S9Now from './S9Now.astro';
+import '../../styles/home.css';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const n = HOME[lang].now;
+const t = UI[lang];
+---
+<main id="main">
+  <div class="story" id="story" style={`--units: ${UNITS}; --unit: ${UNIT_SVH}svh`}>
+    <div class="stage" id="stage">
+      <S1Open lang={lang} />
+      <S2Circuit lang={lang} />
+      <S3Haier lang={lang} />
+      <S4Bot lang={lang} />
+      <S5Midi lang={lang} />
+      <S6Mcu lang={lang} />
+      <S7Plc lang={lang} />
+      <S8Field lang={lang} />
+      <S9Now lang={lang} />
+    </div>
+  </div>
+  <section class="after" aria-labelledby="duties-h">
+    <div class="after-in">
+      <div>
+        <h2 id="duties-h">{n.dutiesTitle}</h2>
+        <ul class="duties">{n.duties.map((d) => <li>{d}</li>)}</ul>
+      </div>
+      <div>
+        <h2>{n.contactTitle}</h2>
+        <p>{n.contactText}</p>
+        <p class="mail"><a href={`mailto:${SITE.email}`}>{SITE.email}</a></p>
+        <p><a href={SITE.linkedin} rel="me">{t.linkedin}</a> · <a href={SITE.github} rel="me">{t.github} {SITE.githubName}</a></p>
+      </div>
+    </div>
+  </section>
+</main>
+<script>
+  import { startStory } from '../../scripts/home/engine';
+  startStory();
+</script>

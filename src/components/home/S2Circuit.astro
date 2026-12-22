@@ -1,0 +1,71 @@
+---
+import type { Lang } from '../../site';
+import { href } from '../../site';
+import { HOME } from '../../i18n/home';
+import { UI } from '../../i18n/ui';
+import { WIRES, PARTS, LABELS, solve, valueText, STATIC_VIEWBOX } from '../../data/circuit';
+import { uOfP } from '../../data/story';
+
+interface Props { lang: Lang; full?: boolean; title?: string; lead?: string }
+const { lang, full = false, title, lead } = Astro.props;
+const c = HOME[lang].circuit;
+const s = solve(88);
+const labelText = (l: (typeof LABELS)[number][0]) =>
+  'key' in l ? c[l.key] : 'text' in l ? l.text : valueText(l.value, s);
+const last = c.cap.length - 1;
+---
+<section class={`scene s2 ${full ? 's2-full' : ''}`} data-scene="s2" data-tone="dark" aria-labelledby={full ? 's2-title' : 's2-c0'}>
+  {full && <div class="dark m-only"></div>}
+  {full && (
+    <div class="p-title">
+      <h1 id="s2-title">{title}</h1>
+      <p>{lead}</p>
+    </div>
+  )}
+  <div class="fig">
+    <svg class="circuit" viewBox={STATIC_VIEWBOX} role="img" aria-label={c.svg}>
+      <defs>
+        <radialGradient id="gLamp"><stop offset="0" stop-color="#46E07A" stop-opacity=".95" /><stop offset=".35" stop-color="#46E07A" stop-opacity=".35" /><stop offset="1" stop-color="#46E07A" stop-opacity="0" /></radialGradient>
+        <radialGradient id="gHeat"><stop offset="0" stop-color="#FF4A1A" stop-opacity=".8" /><stop offset="1" stop-color="#FF4A1A" stop-opacity="0" /></radialGradient>
+        <radialGradient id="gRef"><stop offset="0" stop-color="#5AA9FF" stop-opacity=".6" /><stop offset="1" stop-color="#5AA9FF" stop-opacity="0" /></radialGradient>
+      </defs>
+      <g class="c-ghost m-only">
+        {WIRES.map((w) => <path d={w[0]} />)}
+        {PARTS.flatMap((p) => p[0].map((d) => <path d={d} />))}
+      </g>
+      <circle class="glowZ" cx="560" cy="420" r="62" fill="url(#gRef)" />
+      <circle class="glowQ" cx="815" cy="300" r="96" fill="url(#gHeat)" />
+      <circle class="glowL" cx="1090" cy="480" r="150" fill="url(#gLamp)" />
+      <g class="c-wires">{WIRES.map((w) => <path d={w[0]} class={`w ${w[1]}`} pathLength="1" />)}</g>
+      <g class="c-parts">{PARTS.map((p) => <g>{p[0].map((d) => <path d={d} class="s" pathLength="1" />)}</g>)}</g>
+      <g class="c-dots m-only"></g>
+      <g class="c-labels">
+        {LABELS.map((l) => (
+          <text x={l[1]} y={l[2]} text-anchor={l[3]} class={l[5] ? `v ${l[5]}` : 'v'}>{labelText(l[0])}</text>
+        ))}
+      </g>
+    </svg>
+  </div>
+  <div class="read">
+    <div class="caps">
+      {c.cap.map((cap, i) => (
+        <div class="cap" data-p={i}>
+          <h2 id={`s2-c${i}`}>{cap[0]}</h2>
+          <p>{cap[1]}</p>
+          {i === last && !full && (
+            <p class="cap-link"><a href={href(lang, '/projects/battery-status-lamp/')} data-u={uOfP(6.6)}>{UI[lang].projectPage}</a></p>
+          )}
+        </div>
+      ))}
+      <div class="drain m-only">
+        <label class="visually-hidden" for={full ? 'pack-full' : 'pack'}>{c.drain}</label>
+        <input id={full ? 'pack-full' : 'pack'} type="range" min="60" max="88" step="0.1" value="88" data-u={uOfP(6.5)} />
+      </div>
+    </div>
+    <canvas class="plot m-only" role="img" aria-label={c.plot}></canvas>
+  </div>
+  {full && <div class="flood m-only"></div>}
+  {full && (
+    <div class="outro m-only" aria-hidden="true"><p class="outro-h">{c.outro[0]}</p><p>{c.outro[1]}</p></div>
+  )}
+</section>

@@ -1,0 +1,259 @@
+/*
+  Home page. Two layouts from the same markup:
+  - static (no JavaScript, reduced motion, or engine failed): scenes are plain sections, figures show their final state.
+  - html.motion: one sticky stage; scenes are stacked layers driven by one scroll value u.
+*/
+
+/* ---------- Scene colours: one solid background per scene, taken from the real thing ---------- */
+.s1, .s9 { --bg: var(--paper); --fg: #000; --sub: var(--muted); }
+.s2, .s8 { --bg: var(--dark); --fg: var(--text); --sub: var(--soft); }
+.s3 { --bg: #D3DADD; --fg: #000; --sub: #464C4F; }   /* condenser-fin aluminium */
+.s4 { --bg: #313338; --fg: #F2F3F5; --sub: #B5BAC1; } /* Discord dark */
+.s5 { --bg: #E9E4D8; --fg: #000; --sub: #4F4A40; }   /* beige keycaps */
+.s6 { --bg: #16181B; --fg: #E9EEF1; --sub: #A9B5BC; } /* IC package */
+.s7 { --bg: #CBD0CC; --fg: #000; --sub: #3F4440; }   /* RAL 7035 panel grey */
+
+.scene { position: relative; background: var(--bg); color: var(--fg); --ts: 1; }
+@media (max-width: 46rem) { .scene { --ts: 1.45; } }
+
+/* ---------- SVG vocabulary shared by scenes 3–8 ---------- */
+.art svg { width: 100%; height: 100%; }
+.art text { fill: var(--fg); font-family: var(--body); }
+.art .muted { fill: var(--sub); }
+.t20 { font-size: calc(20px * var(--ts)); }
+.t22 { font-size: calc(22px * var(--ts)); }
+.t24 { font-size: calc(24px * var(--ts)); }
+.t26 { font-size: calc(26px * var(--ts)); }
+.t30 { font-size: calc(30px * var(--ts)); }
+.ln { fill: none; stroke: var(--fg); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+.ln.thin { stroke-width: 3; }
+.ln.hair { stroke-width: 2; }
+.ln.dash { stroke-dasharray: 10 12; }
+.bgfill { fill: var(--bg); }
+.inkfill { fill: var(--fg); }
+.nostroke { stroke: none; }
+.hvline { fill: none; stroke: var(--hv); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ---------- Captions ---------- */
+.cap h2 { font-size: clamp(1.75rem, 3.1vw, 2.75rem); line-height: 1.05; }
+:lang(th) .cap h2 { line-height: 1.3; font-size: clamp(1.5rem, 2.4vw, 2.125rem); }
+.cap p { margin-top: .6rem; max-width: 32rem; font-size: 1.125rem; line-height: 1.45; color: var(--sub); }
+:lang(th) .cap p { line-height: 1.65; }
+.cap .cap-link { margin-top: .75rem; color: var(--fg); font-weight: 500; }
+.cap-link a { display: inline-flex; align-items: center; min-height: 2.75rem; }
+
+/* ===================== Static layout ===================== */
+html:not(.motion) .m-only { display: none !important; }
+html.motion .s-only { display: none !important; }
+html:not(.motion) .scene { padding: clamp(3rem, 8vh, 5rem) var(--pad); }
+html:not(.motion) .scene .art { width: min(100%, 36rem); aspect-ratio: 1; margin: 0 auto 1.5rem; }
+html:not(.motion) .caps { max-width: 40rem; margin: 0 auto; }
+html:not(.motion) .caps .cap + .cap { margin-top: 1.75rem; }
+html:not(.motion) .s1 { padding-top: clamp(2rem, 6vh, 4rem); }
+
+/* ===================== Motion layout ===================== */
+html.motion .hd { position: fixed; top: 0; left: 0; right: 0; color: var(--hd-ink, #000); transition: color .25s; }
+html.motion .hd.solid { background: var(--paper); color: #000; }
+html.motion .story { height: calc(var(--units) * var(--unit) + 100svh); }
+html.motion .stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; background: var(--paper); }
+html.motion .scene {
+  position: absolute; inset: 0; overflow: hidden;
+  clip-path: inset(0 0 100% 0);
+  pointer-events: none;
+}
+html.motion .scene.on { pointer-events: auto; }
+html.motion .scene .cap { position: absolute; left: 0; right: 0; top: 0; opacity: 0; }
+html.motion .scene .cap.live a, html.motion .scene .cap.live input { pointer-events: auto; }
+
+/* Art box: the same square in every scene 3–8, so shapes hand over in place. Tall screens: art on top, words below. */
+html.motion .stage { --art: min(calc(100vw - 2 * var(--pad)), calc(100svh - var(--hd-h) - 15rem)); }
+html.motion .scene .art { position: absolute; top: calc(var(--hd-h) + .25rem); left: calc(50% - var(--art) / 2); width: var(--art); height: var(--art); }
+html.motion .scene .caps { position: absolute; left: var(--pad); right: var(--pad); top: calc(var(--hd-h) + var(--art) + 1rem); bottom: 1rem; }
+@media (min-aspect-ratio: 1/1) and (min-width: 46rem) {
+  html.motion .stage { --art: min(calc(100svh - var(--hd-h) - 2.5rem), 56vw); }
+  html.motion .scene .art { top: calc(var(--hd-h) + (100svh - var(--hd-h) - var(--art)) / 2); left: auto; right: var(--pad); }
+  html.motion .scene .caps { top: var(--hd-h); bottom: 0; right: auto; width: min(32rem, calc(100vw - var(--art) - 3 * var(--pad))); }
+  html.motion .scene .cap { top: 50%; transform: translateY(-50%); }
+}
+@media (max-width: 46rem) {
+  .cap h2 { font-size: 1.625rem; }
+  :lang(th) .cap h2 { font-size: 1.375rem; }
+  .cap p { font-size: 1rem; line-height: 1.42; margin-top: .4rem; }
+  :lang(th) .cap p { font-size: .975rem; line-height: 1.6; }
+  .cap .cap-link { margin-top: .25rem; }
+}
+
+/* ===================== Scene 1: opening ===================== */
+.s1-title h1 { font-size: clamp(3.25rem, 13vw, 9.5rem); line-height: .88; letter-spacing: -.015em; }
+.s1-title h1 span { display: block; }
+:lang(th) .s1-title h1 { font-size: clamp(2.75rem, 10vw, 7rem); line-height: 1.15; letter-spacing: 0; }
+.s1-role { margin-top: 1.25rem; max-width: 36rem; font-size: clamp(1.125rem, 1rem + .5vw, 1.375rem); line-height: 1.4; }
+.s1-hint { font-size: .9375rem; color: var(--muted); }
+.s1-wire { position: relative; height: 52px; margin-top: 2.5rem; color: var(--hv); }
+.s1-wire .w-in, .s1-wire .w-out { position: absolute; top: 39px; height: 3px; }
+.s1-wire .w-in { left: calc(-1 * var(--pad)); width: calc(38% + var(--pad)); background: var(--hv); }
+.s1-wire .w-out { left: calc(38% + 62px); right: calc(-1 * var(--pad)); background: var(--gnd); }
+.s1-wire .w-live { position: absolute; inset: 0; background: var(--hv); transform-origin: left; }
+.s1-wire .k { position: absolute; left: calc(38% - 6px); top: 0; overflow: visible; }
+.k-dot { fill: var(--hv); }
+.k-arc { fill: none; stroke: #000; stroke-width: 2.5; }
+.k-blade { stroke: var(--hv); stroke-width: 3; stroke-linecap: round; transform-box: view-box; transform-origin: 0 0; }
+
+html.motion .s1 { clip-path: none; }
+html.motion .s1-title { position: absolute; left: var(--pad); right: var(--pad); top: calc(var(--hd-h) + 5vh); }
+html.motion .s1-wire { position: absolute; left: var(--pad); right: var(--pad); top: calc(74% - 40px); margin: 0; }
+html.motion .s1-hint { position: absolute; left: var(--pad); top: calc(74% + 2rem); }
+@media (max-width: 46rem) {
+  html.motion .s1-title { top: calc(var(--hd-h) + 2vh); }
+}
+
+/* ===================== Scene 2: circuit ===================== */
+.s2 .circuit text { font-family: var(--body); font-size: 17px; fill: var(--text); }
+.s2 .circuit .v { font-weight: 500; font-variant-numeric: tabular-nums; }
+.s2 .circuit text.hv { fill: var(--hv); } .s2 .circuit text.ref { fill: var(--ref); } .s2 .circuit text.lamp { fill: var(--lamp); }
+.s2 .w { fill: none; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.s2 .s { fill: none; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; stroke: var(--text); }
+.s2 .w.hv { stroke: var(--hv); } .s2 .w.ref { stroke: var(--ref); } .s2 .w.lamp { stroke: var(--lamp); } .s2 .w.led { stroke: #2FA85A; } .s2 .w.gnd { stroke: var(--gnd); }
+.s2 .c-ghost path { stroke: #8C948F; stroke-width: 1.5; fill: none; opacity: .55; }
+html:not(.motion) .s2 .glowZ { opacity: .8; } html:not(.motion) .s2 .glowQ { opacity: .85; }
+html.motion .s2 .glowZ, html.motion .s2 .glowQ, html.motion .s2 .glowL { opacity: 0; }
+.s2 .cap h2 { color: var(--text); }
+.s2 .drain input { width: 100%; height: 2.75rem; accent-color: var(--hv); cursor: ew-resize; }
+
+html:not(.motion) .s2 .fig { overflow-x: auto; margin: 0 calc(-1 * var(--pad)) 1.5rem; padding: 0 var(--pad); }
+html:not(.motion) .s2 .circuit { min-width: 44rem; width: 100%; max-width: 72rem; margin: 0 auto; }
+html:not(.motion) .s2 .circuit text { font-size: 22px; }
+
+html.motion .s2 .fig { position: absolute; left: 0; right: 0; top: var(--hd-h); height: calc(70% - var(--hd-h)); }
+html.motion .s2 .circuit { width: 100%; height: 100%; -webkit-mask-image: linear-gradient(#000 94%, transparent); mask-image: linear-gradient(#000 94%, transparent); }
+html.motion .s2 .read {
+  position: absolute; left: var(--pad); right: var(--pad); bottom: clamp(1.25rem, 4vh, 2.5rem); height: 24%;
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); grid-template-rows: minmax(0, 1fr); gap: clamp(1.5rem, 5vw, 5rem);
+}
+html.motion .s2 .caps { position: relative; inset: auto; width: auto; }
+html.motion .s2 .cap { inset: 0; transform: none; top: 0; }
+html.motion .s2 .plot { width: 100%; height: 100%; min-height: 0; display: block; }
+html.motion .s2 .drain { position: absolute; left: 0; right: 0; bottom: 0; max-width: 32rem; opacity: 0; }
+@media (max-width: 46rem), (max-aspect-ratio: 1/1) {
+  html.motion .s2 .fig { height: calc(56% - var(--hd-h) * .5); }
+  html.motion .s2 .circuit text { font-size: 19px; }
+  html.motion .s2 .read { height: 40%; grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr) 5.5rem; gap: .5rem; }
+}
+
+/* Full version on the project page: its own title, door and flood, like the prototype. */
+.s2-full .p-title h1 { font-size: clamp(3.25rem, 11vw, 9rem); line-height: .9; }
+:lang(th) .s2-full .p-title h1 { line-height: 1.12; font-size: clamp(2.5rem, 8vw, 6.5rem); }
+.s2-full .p-title p { margin-top: 1.25rem; max-width: 34rem; font-size: 1.1875rem; line-height: 1.45; }
+html.motion .s2-full { background: var(--paper); color: #000; }
+html.motion .s2-full .p-title { position: absolute; left: var(--pad); right: 1.5rem; bottom: clamp(2rem, 8vh, 5rem); }
+html.motion .s2-full .dark { position: absolute; inset: 0; background: var(--dark); clip-path: inset(50% 0 50% 0); }
+html.motion .s2-full .flood { position: absolute; inset: 0; background: var(--paper); clip-path: circle(0 at 50% 50%); }
+html.motion .s2-full .outro { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; padding: 0 var(--pad); opacity: 0; }
+.s2-full .outro .outro-h { font-family: var(--head); font-weight: 600; font-size: clamp(3rem, 9vw, 7.5rem); line-height: .95; }
+:lang(th) .s2-full .outro .outro-h { line-height: 1.2; font-size: clamp(2.25rem, 7vw, 5.5rem); }
+.s2-full .outro p + p { margin-top: 1.25rem; max-width: 34rem; font-size: 1.1875rem; }
+html.motion .s2-full .read, html.motion .s2-full .fig { color: var(--text); }
+html:not(.motion) .s2-full { background: var(--dark); color: var(--text); }
+html:not(.motion) .s2-full .p-title { margin-bottom: 2rem; }
+
+/* ===================== Scene 3 ===================== */
+.s3-ring { stroke-width: 5; }
+html.motion .s3-ring { stroke: var(--lamp); }
+
+/* ===================== Scene 4 ===================== */
+.s4 .msgfill { fill: var(--fg); }
+.s4 .msgtext { fill: var(--bg); font-weight: 600; }
+.s4 .notefill, .s5 .notefill { fill: var(--fg); }
+
+/* ===================== Scene 5 ===================== */
+.s5 .lane { stroke: var(--sub); opacity: .35; }
+.s5 .key.white .keycap { fill: #F7F4EC; stroke: #000; stroke-width: 3; }
+.s5 .key.black .keycap { fill: #000; }
+.s5 .key.black text { fill: #F7F4EC; }
+.s5 .key.white.down .keycap { fill: #000; }
+.s5 .key.white.down text { fill: #F7F4EC; }
+.s5 .key { transition: none; }
+.s5-trace { stroke-width: 4; }
+
+/* ===================== Scene 6: logic high = green, logic low = grey ===================== */
+.s6 .pin { fill: #9AA3A8; }
+.s6 .chipbody { fill: #0B0C0E; stroke: #6B747A; stroke-width: 3; }
+.s6 .chipname { fill: #C9D1D6; letter-spacing: .04em; }
+.s6 .hi { fill: none; stroke: var(--lamp); stroke-width: 5; stroke-linecap: square; }
+.s6 .lo { fill: none; stroke: var(--gnd); stroke-width: 5; stroke-linecap: square; }
+.s6 .hzv { font-variant-numeric: tabular-nums; font-weight: 500; }
+.s6-diode { fill: none; stroke: var(--fg); stroke-width: 3; stroke-linejoin: round; }
+.s6-diode.on { fill: var(--lamp); stroke: var(--lamp); }
+.s6-glow { opacity: 0; } .s6-glow.on { opacity: 1; }
+
+/* ===================== Scene 7: closed and energised = red ===================== */
+.s7 .seg, .s7 .ct, .s7 .slash, .s7 .coil { fill: none; stroke: #000; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+.s7 .live { stroke: var(--live); }
+.s7 .coil.live { stroke-width: 6; }
+.s7 .slash.gone { opacity: 0; }
+.s7-rail { stroke-width: 5; }
+.s7-scan { stroke: #000; stroke-width: 14; }
+
+/* ===================== Scene 8 ===================== */
+.s8 .lamp { fill: #3A3F44; stroke: var(--sub); stroke-width: 2; }
+.s8 .bulb .glow { opacity: 0; }
+.s8 .bulb.on .lamp { fill: #FFE2A8; stroke: #FFE2A8; }
+.s8 .bulb.on .glow { opacity: 1; }
+.s8-merge path { fill: none; stroke: var(--hv); stroke-width: 4; stroke-linecap: round; }
+
+/* ===================== Scene 9: single-line diagram (from the old site) ===================== */
+.s9 { --cb: 16px; --wire: 2px; --bus: 4px; }
+.sld { max-width: 72rem; margin: 0 auto; }
+.sld-src h2 { font-size: clamp(2.25rem, 5.2vw, 4.25rem); line-height: .95; max-width: 15ch; }
+:lang(th) .sld-src h2 { line-height: 1.25; font-size: clamp(1.875rem, 4vw, 3.25rem); max-width: 20ch; }
+.sld-org { margin-top: .75rem; font-size: 1.1875rem; }
+.sld-areas { display: flex; align-items: center; gap: .75rem; margin-top: .75rem; font-size: .9375rem; color: var(--muted); }
+.sld-areas svg { fill: #000; flex: none; }
+.incoming { position: relative; height: clamp(4.5rem, 11vh, 7rem); margin-top: clamp(1rem, 3vh, 2rem); }
+.incoming::before { content: ""; position: absolute; left: 1px; top: 0; bottom: 0; width: var(--wire); background: #000; }
+.incoming .tx { position: absolute; left: -10px; top: 50%; width: 24px; height: 36px; transform: translateY(-50%); background: var(--paper); overflow: visible; }
+.feeders { list-style: none; padding: 0 0 0 clamp(2rem, 5vw, 5.5rem); display: grid; grid-template-columns: repeat(var(--n, 7), minmax(0, 1fr)); column-gap: 1.25rem; border-top: var(--bus) solid #000; }
+.feeder .fd { display: flex; flex-direction: column; align-items: flex-start; text-decoration: none; }
+.feeder .fd:hover .val, .feeder .fd:focus-visible .val { text-decoration: underline; text-decoration-thickness: 2px; }
+.feeder .wire { display: block; flex: none; width: var(--wire); height: 2rem; margin-left: calc((var(--cb) - var(--wire)) / 2); background: #000; }
+.feeder .wire--load { position: relative; height: 2.75rem; }
+.feeder .wire--load::after { content: ""; position: absolute; left: 50%; top: 100%; border-left: 5px solid transparent; border-right: 5px solid transparent; border-top: 8px solid #000; transform: translateX(-50%); }
+.feeder .cb { flex: none; width: var(--cb); height: var(--cb); background: var(--live); }
+.feeder--mail .cb { background: transparent; border: 2px solid var(--live); }
+.feeder .load { display: block; margin-top: 1rem; }
+.feeder .tag { display: block; font-size: .875rem; color: var(--muted); line-height: 1.3; }
+.feeder .val { display: block; margin-top: .2rem; font-weight: 500; font-size: clamp(1.0625rem, .8rem + .5vw, 1.3125rem); line-height: 1.25; }
+.feeder--mail .tag { overflow-wrap: anywhere; }
+
+@media (max-width: 64rem) {
+  .feeders { display: block; padding: 0; border-top: 0; }
+  .feeder { position: relative; }
+  .feeder .fd { flex-direction: row; align-items: center; padding: .3rem 0; min-height: 2.75rem; }
+  .feeder::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: var(--bus); background: #000; }
+  .feeder:last-child::before { bottom: 50%; }
+  .feeder .wire { width: 1.5rem; height: var(--wire); margin: 0; }
+  .feeder .wire--load { width: 1rem; height: var(--wire); }
+  .feeder .wire--load::after { left: 100%; top: 50%; border-left: 8px solid #000; border-top: 5px solid transparent; border-bottom: 5px solid transparent; border-right: 0; transform: translateY(-50%); }
+  .feeder .load { margin: 0 0 0 1rem; display: flex; flex-direction: column-reverse; }
+  .feeder .val { margin: 0; font-size: 1.125rem; }
+  .feeder .tag { font-size: .8125rem; }
+  .incoming { height: 3rem; margin-top: .75rem; }
+}
+
+html.motion .s9 .sld { position: absolute; left: var(--pad); right: var(--pad); top: calc(var(--hd-h) + clamp(.5rem, 5vh, 3rem)); }
+@media (max-height: 44rem) and (max-width: 64rem) {
+  html.motion .s9 .feeder .tag { display: none; }
+  html.motion .s9 .sld-src h2 { font-size: 1.75rem; }
+  html.motion .s9 .incoming { height: 2rem; margin-top: .5rem; }
+}
+html:not(.motion) .s9 { padding-bottom: 3rem; }
+
+/* ---------- After the story: what I do now, and contact ---------- */
+.after { background: var(--paper); padding: clamp(3rem, 10vh, 6rem) var(--pad) 2rem; }
+.after-in { max-width: 72rem; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 2rem clamp(2rem, 6vw, 6rem); }
+.after h2 { font-size: clamp(1.75rem, 3vw, 2.5rem); }
+.after p, .after ul { margin-top: .9rem; }
+.duties { padding-left: 1.25rem; }
+.duties li + li { margin-top: .45rem; }
+.after .mail { font-size: 1.375rem; font-weight: 500; overflow-wrap: anywhere; }
+@media (max-width: 46rem) { .after-in { grid-template-columns: 1fr; } }
