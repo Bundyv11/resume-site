@@ -1,6 +1,8 @@
 <script>
-  // Project pages: drawings draw in as they scroll into view.
+  // Project pages: drawings draw in as they scroll into view; the TCC chart gets its fault-current slider.
   import { watchFigures } from '../scripts/figures';
+  import { startTcc } from '../scripts/tcc';
   watchFigures();
+  startTcc();
   document.documentElement.classList.add('ready');
 </script>

@@ -5,7 +5,7 @@ import { projectsOf } from '../../../lib';
 import { UI } from '../../../i18n/ui';
 
 export async function getStaticPaths() {
-  return (await projectsOf('th')).map((p) => ({ params: { slug: p.slug }, props: { title: p.data.title, summary: p.data.summary, circuit: p.data.figure === 'circuit' } }));
+  return (await projectsOf('th')).map((p) => ({ params: { slug: p.slug }, props: { title: p.data.title, summary: p.data.summary, circuit: p.data.figures[0] === 'circuit' } }));
 }
 const { slug } = Astro.params;
 const { title, summary, circuit } = Astro.props;

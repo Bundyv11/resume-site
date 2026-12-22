@@ -73,7 +73,7 @@ const proj = (slug: string) => href(lang, `/projects/${slug}/`);
       </div>
       <div class="contact">
         <h2>{tl.contactTitle}</h2>
-        <p>{tl.contactText}</p>
+        {tl.contactText && <p>{tl.contactText}</p>}
         <p class="mail"><a href={`mailto:${SITE.email}`}>{SITE.email}</a></p>
         <p><a href={SITE.linkedin} rel="me">{t.linkedin}</a> · <a href={SITE.github} rel="me">{t.github} {SITE.githubName}</a></p>
         <p><a href={href(lang, '/resume/')}>{tl.printResume}</a></p>

@@ -1,5 +1,6 @@
 # Build the site and publish it to GitHub Pages on every push to main.
-# The custom domain comes from public/CNAME (resume.chaiwatgo.com).
+# Custom domain: set resume.chaiwatgo.com in Settings > Pages (Actions deploys ignore public/CNAME,
+# which is kept as a record of the domain).
 name: Deploy to GitHub Pages
 
 on:

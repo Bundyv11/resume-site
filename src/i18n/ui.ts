@@ -15,7 +15,7 @@ export const UI = {
     linkedin: 'LinkedIn',
     github: 'GitHub',
     print: 'Print or save as PDF',
-    footer: 'Drawn as a single-line diagram. Colour shows voltage.',
+    footer: '© 2026 Chaiwat Khongmueng',
     homeTitle: 'Chaiwat Khongmueng, electrical engineer',
     homeDescription:
       'Chaiwat Khongmueng, Electrical Transmission & Distribution (ETD) Engineer at National Power Supply (NPS), Double A Power. Power, electronics and software projects.',
@@ -34,7 +34,7 @@ export const UI = {
     linkedin: 'LinkedIn',
     github: 'GitHub',
     print: 'พิมพ์หรือบันทึกเป็น PDF',
-    footer: 'วาดเป็น single-line diagram สีบอกระดับแรงดัน',
+    footer: '© 2026 ชัยวัฒน์ คงเมือง',
     homeTitle: 'ชัยวัฒน์ คงเมือง วิศวกรไฟฟ้า',
     homeDescription:
       'ชัยวัฒน์ คงเมือง วิศวกรระบบส่งและจำหน่ายไฟฟ้า (ETD) ที่ National Power Supply (NPS), Double A Power รวมงานด้านไฟฟ้ากำลัง อิเล็กทรอนิกส์ และซอฟต์แวร์',

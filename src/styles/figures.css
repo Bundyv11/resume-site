@@ -51,6 +51,36 @@ html.motion .fig-d.on .dr { stroke-dashoffset: 0; }
 html.motion .fig-d.on .fd { opacity: 1; }
 html.motion .fig-d.on .beam { opacity: .75; }
 
+/* Small loops while a drawing is on screen: packets on the Discord drawing, the playhead and key presses on the MIDI drawing.
+   Without motion they are hidden and the drawing is still. */
+.fig .pk { fill: var(--ink); visibility: hidden; }
+.fig .ph { visibility: hidden; }
+.fig .keycap { fill: var(--paper); stroke: var(--ink); stroke-width: 1.5; }
+.fig .key text { fill: var(--ink); }
+html.motion .fig-d.in .pk { visibility: visible; animation: fig-pk 1.4s linear var(--pd, 0s) infinite backwards; }
+html.motion .fig-d.in .ph { visibility: visible; animation: fig-ph 4s linear infinite; }
+html.motion .fig-d.in .key .keycap { animation: fig-key 4s step-end var(--kd, 0s) infinite; }
+html.motion .fig-d.in .key text { animation: fig-key-t 4s step-end var(--kd, 0s) infinite; }
+@keyframes fig-pk {
+  0% { transform: translate(0, 0); opacity: 0; }
+  15%, 85% { opacity: 1; }
+  100% { transform: translate(var(--dx), var(--dy)); opacity: 0; }
+}
+@keyframes fig-ph { from { transform: translateX(0); } to { transform: translateX(var(--dx)); } }
+@keyframes fig-key { 0% { fill: var(--ink); } 8% { fill: var(--paper); } }
+@keyframes fig-key-t { 0% { fill: var(--paper); } 8% { fill: var(--ink); } }
+
+/* TCC chart with the fault-current slider (scripts/tcc.ts); without JavaScript only the curves show */
+.fig .tcc-live { display: none; }
+.fig.is-live .tcc-live { display: inline; }
+.fig .live-i { stroke-width: 1.25; }
+.fig .tcc-dot { fill: var(--ink); }
+.tcc-ctl { margin-top: .5rem; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 .75rem; align-items: center; font-size: .9375rem; }
+.tcc-ctl[hidden] { display: none; }
+.tcc-ctl label { font-weight: 500; }
+.tcc-ctl input { width: 100%; height: 2.75rem; margin: 0; accent-color: var(--ink); }
+.tcc-ctl output { grid-column: 1 / -1; font-weight: 500; font-variant-numeric: tabular-nums; }
+
 /* Phones: the drawings scale down with the screen, so their words get a little bigger */
 @media (max-width: 719px) {
   .fig text { font-size: 15px; }

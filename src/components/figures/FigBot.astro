@@ -1,0 +1,35 @@
+---
+/* Discord music bot: web dashboard → bot → voice channel; an audio node feeds the voice channel. With motion, packets run along the arrows. */
+import type { Lang } from '../../site';
+import { FIG } from '../../i18n/figures';
+
+interface Props { lang: Lang }
+const f = FIG[Astro.props.lang].bot;
+const d = (s: number) => `--d:${s}s`;
+const boxes: [number, number, string, boolean][] = [[8, 56, f.dash, false], [148, 56, f.bot, true], [148, 140, f.audio, false], [288, 56, f.voice, false]];
+/** packets: start x, start y, dx, dy, phase */
+const packets: [number, number, number, number, number][] = [
+  [112, 78, 32, 0, 0], [112, 78, 32, 0, .7], [252, 78, 32, 0, .35], [252, 78, 32, 0, 1.05],
+  [200, 100, 0, 36, .2], [252, 162, 88, 0, 0], [252, 162, 88, 0, .7], [340, 162, 0, -58, .5],
+];
+---
+<rect class="ln rule dr" pathLength="1" x="132" y="16" width="136" height="196" style={d(0)} />
+<text class="sm mu fd" x="200" y="204" text-anchor="middle" style={d(.2)}>{f.host}</text>
+{boxes.map(([x, y, t, b], i) => (
+  <>
+    <rect class="ln dr" pathLength="1" x={x} y={y} width="104" height="44" style={d(.1 + i * .12)} />
+    <text class:list={['sm fd', { b }]} x={x + 52} y={y + 27} text-anchor="middle" style={d(.3 + i * .12)}>{t}</text>
+  </>
+))}
+<path class="ln dr" pathLength="1" d="M112 78H146" style={d(.6)} />
+<path class="ln fd" d="M139 73L146 78L139 83" style={d(.75)} />
+<path class="ln dr" pathLength="1" d="M252 78H286" style={d(.7)} />
+<path class="ln fd" d="M279 73L286 78L279 83" style={d(.85)} />
+<path class="ln dr" pathLength="1" d="M200 100V138" style={d(.8)} />
+<path class="ln fd" d="M195 131L200 138L205 131" style={d(.95)} />
+<path class="ln dr" pathLength="1" d="M252 162H340V102" style={d(.9)} />
+<path class="ln fd" d="M335 109L340 102L345 109" style={d(1.05)} />
+<text class="sm mu fd" x="296" y="154" text-anchor="middle" style={d(1.1)}>{f.audioFlow}</text>
+{packets.map(([x, y, dx, dy, p]) => (
+  <circle class="pk" cx={x} cy={y} r="3.5" style={`--dx:${dx}px;--dy:${dy}px;--pd:${p}s`} />
+))}

@@ -1,0 +1,38 @@
+---
+/* Wi-Fi diagnostic tool: signal strength and ping logged over time; a drop shows as weak signal and a ping spike at the same time. Example data. */
+import type { Lang } from '../../site';
+import { FIG } from '../../i18n/figures';
+
+interface Props { lang: Lang }
+const f = FIG[Astro.props.lang].wifi;
+const d = (s: number) => `--d:${s}s`;
+const N = 60, X0 = 56, X1 = 392;
+const x = (k: number) => +(X0 + (k * (X1 - X0)) / (N - 1)).toFixed(1);
+const noise = (k: number, s: number) => Math.sin(k * 1.7 + s) * 0.6 + Math.sin(k * 0.53 + s * 2) * 0.4;
+const inDrop = (k: number) => k >= 38 && k <= 44;
+const signal = Array.from({ length: N }, (_, k) => (inDrop(k) ? -82 - 3 * Math.abs(noise(k, 1)) : -52 + 4 * noise(k, 1)));
+const ping = Array.from({ length: N }, (_, k) => (inDrop(k) ? 260 + 90 * Math.abs(noise(k, 3)) : 28 + 10 * noise(k, 3)));
+const Y1 = (v: number) => 28 + ((-30 - v) / 60) * 80;   // -30 to -90 dBm
+const Y2 = (v: number) => 220 - (v / 400) * 80;          // 0 to 400 ms
+const line = (vals: number[], Y: (v: number) => number) => 'M' + vals.map((v, k) => `${x(k)} ${Y(v).toFixed(1)}`).join('L');
+const bandX = x(37.5), bandW = x(44.5) - x(37.5);
+---
+<rect class="band fd" x={bandX} y="24" width={bandW} height="200" style={d(1.2)} />
+<text class="sm fd" x={bandX + bandW / 2} y="16" text-anchor="middle" style={d(1.3)}>{f.drop}</text>
+<text class="sm fd" x={X0} y="16" style={d(0)}>{f.signal}</text>
+{[-40, -60, -80].map((v) => (
+  <>
+    <path class="ln rule dr" pathLength="1" d={`M${X0} ${Y1(v).toFixed(1)}H${X1}`} style={d(0)} />
+    <text class="xs fd" x="50" y={(Y1(v) + 4).toFixed(1)} text-anchor="end" style={d(.1)}>{v}</text>
+  </>
+))}
+<path class="ln dr" pathLength="1" d={line(signal, Y1)} style={d(.3)} />
+<text class="sm fd" x={X0} y="132" style={d(.2)}>{f.ping}</text>
+{[0, 200, 400].map((v) => (
+  <>
+    <path class="ln rule dr" pathLength="1" d={`M${X0} ${Y2(v).toFixed(1)}H${X1}`} style={d(.1)} />
+    <text class="xs fd" x="50" y={(Y2(v) + 4).toFixed(1)} text-anchor="end" style={d(.2)}>{v}</text>
+  </>
+))}
+<path class="ln dr" pathLength="1" d={line(ping, Y2)} style={d(.5)} />
+<text class="sm fd" x="224" y="244" text-anchor="middle" style={d(.3)}>{f.time}</text>

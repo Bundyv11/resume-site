@@ -8,6 +8,12 @@
 .p-body > .p-ctx { margin: 0 0 1.5rem; }
 .p-body:focus { outline: none; }
 
+/* Inline pages: each section with its drawing beside it */
+.p-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 24rem); gap: 1.25rem clamp(2rem, 5vw, 4rem); padding: 2rem 0; border-top: 1px solid var(--rule); }
+.p-row:first-child { border-top: 0; padding-top: 0; }
+.p-row .prose h2 { margin-top: 0; }
+@media (max-width: 52rem) { .p-row { grid-template-columns: minmax(0, 1fr); } .p-row .fig { max-width: 30rem; } }
+
 /* the drawing, or two side by side */
 .p-figs { padding-top: 0; padding-bottom: clamp(1rem, 4vh, 2.5rem); display: grid; grid-template-columns: minmax(0, 32rem); gap: 2rem 3rem; }
 .p-figs--two { grid-template-columns: repeat(2, minmax(0, 32rem)); }

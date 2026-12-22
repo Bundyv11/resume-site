@@ -1,7 +1,7 @@
 ---
 /*
   One project page. The charge-lamp page carries the whole circuit story from the prototype;
-  the others show the drawing from the home page (event power shows two), then the write-up.
+  the others show their drawings, then the write-up. With `inline`, drawing n sits beside section n.
 */
 import { render } from 'astro:content';
 import { href, type Lang } from '../site';
@@ -23,8 +23,10 @@ const entry = all[i];
 const prev = all[i - 1], next = all[i + 1];
 const { Content } = await render(entry);
 const d = entry.data;
-const circuit = d.figure === 'circuit';
-const figs: FigKind[] = circuit || !d.figure ? [] : d.figure === 'field' ? ['field', 'route'] : [d.figure];
+const circuit = d.figures[0] === 'circuit';
+const figs: FigKind[] = circuit ? [] : d.figures;
+/** Inline pages: split the rendered write-up at each h2 and pair section n with drawing n. */
+const sections = d.inline ? (entry.rendered?.html ?? '').split(/(?=<h2[\s>])/).filter((s) => s.trim()) : [];
 ---
 <main id="main" class={`project${circuit ? ' project-circuit' : ''}`}>
   {circuit ? (
@@ -40,7 +42,7 @@ const figs: FigKind[] = circuit || !d.figure ? [] : d.figure === 'field' ? ['fie
       <p class="p-ctx">{d.context}</p>
     </header>
   )}
-  {figs.length > 0 && (
+  {figs.length > 0 && !d.inline && (
     <div class:list={['page', 'p-figs', { 'p-figs--two': figs.length > 1 }]}>
       {figs.map((k) => <Figure kind={k} lang={lang} />)}
     </div>
@@ -48,9 +50,20 @@ const figs: FigKind[] = circuit || !d.figure ? [] : d.figure === 'field' ? ['fie
 
   <article class="page p-body" id="write-up" tabindex="-1">
     {circuit && <p class="p-ctx">{d.context}</p>}
-    <div class="prose">
-      <Content />
-    </div>
+    {d.inline ? (
+      <div class="p-rows">
+        {sections.map((html, n) => (
+          <section class="p-row">
+            <div class="prose" set:html={html} />
+            {figs[n] && <Figure kind={figs[n]} lang={lang} live />}
+          </section>
+        ))}
+      </div>
+    ) : (
+      <div class="prose">
+        <Content />
+      </div>
+    )}
     {d.photos.length > 0 && (
       <div class="p-photos">
         {d.photos.map((ph) => (

@@ -14,20 +14,40 @@ import FigField from './FigField.astro';
 import FigPins from './FigPins.astro';
 import FigSfc from './FigSfc.astro';
 import FigTcc from './FigTcc.astro';
+import FigBot from './FigBot.astro';
+import FigMidi from './FigMidi.astro';
+import FigWifi from './FigWifi.astro';
+import { FAULT } from '../../data/tcc';
 import '../../styles/figures.css';
 
-interface Props { kind: FigKind; lang: Lang; caption?: boolean; class?: string }
-const { kind, lang, caption = true, class: cls } = Astro.props;
+interface Props { kind: FigKind; lang: Lang; caption?: boolean; class?: string; live?: boolean }
+const { kind, lang, caption = true, class: cls, live = false } = Astro.props;
 const f = FIG[lang][kind];
+/** Only the TCC chart has a live version: a fault-current slider (scripts/tcc.ts). */
+const tccLive = live && kind === 'tcc';
+const t = FIG[lang].tcc;
+const id = `fault-${lang}`;
 const VIEW: Record<FigKind, string> = {
   grid: '0 16 400 258', errors: '0 0 400 300', circuit: '0 45 400 224', route: '0 21 400 235',
   field: '0 72 400 196', pins: '0 12 400 240', sfc: '0 0 400 300', tcc: '0 0 400 290',
+  bot: '0 8 400 212', midi: '0 -4 400 228', wifi: '0 0 400 254',
 };
-const Draw = { grid: FigGrid, errors: FigErrors, circuit: FigCircuit, route: FigRoute, field: FigField, pins: FigPins, sfc: FigSfc, tcc: FigTcc }[kind];
+const Draw = {
+  grid: FigGrid, errors: FigErrors, circuit: FigCircuit, route: FigRoute, field: FigField, pins: FigPins,
+  sfc: FigSfc, tcc: FigTcc, bot: FigBot, midi: FigMidi, wifi: FigWifi,
+}[kind];
 ---
-<figure class:list={['fig', 'fig-d', `fig-${kind}`, cls]}>
+<figure class:list={['fig', 'fig-d', `fig-${kind}`, cls]} data-live={tccLive ? '' : undefined}>
   <svg viewBox={VIEW[kind]} role="img" aria-label={f.label}>
-    <Draw lang={lang} />
+    {kind === 'tcc' ? <FigTcc lang={lang} live={tccLive} /> : <Draw lang={lang} />}
   </svg>
-  {caption && <figcaption>{f.caption}</figcaption>}
+  {tccLive && (
+    <div class="tcc-ctl" hidden>
+      <label for={id}>{t.fault}</label>
+      <input id={id} type="range" min="0" max="1000" step="1" value={Math.round((1000 * Math.log(FAULT.start / FAULT.min)) / Math.log(FAULT.max / FAULT.min))}
+        data-fuse={t.fuse} data-relay={t.relay} data-margin={t.margin} data-below={t.below} data-s={lang === 'th' ? 'วิ' : 's'} />
+      <output for={id} aria-live="polite"></output>
+    </div>
+  )}
+  {caption && <figcaption>{tccLive ? t.liveCaption : f.caption}</figcaption>}
 </figure>

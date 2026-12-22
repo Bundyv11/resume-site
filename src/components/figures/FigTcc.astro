@@ -1,27 +1,26 @@
 ---
 /*
-  Working with AI: the kind of chart the TCC plotter draws. An illustration, not a study:
-  an IEC standard-inverse relay curve (pickup 10, TMS 0.3) above a fuse-like curve, on log-log axes.
+  Working with AI: the kind of chart the TCC plotter draws. An illustration, not a study.
+  With `live`, a fault-current marker shows where each curve trips; scripts/tcc.ts moves it.
 */
 import type { Lang } from '../../site';
 import { FIG } from '../../i18n/figures';
+import { RELAY, FUSE, X, Y, FAULT } from '../../data/tcc';
 
-interface Props { lang: Lang }
-const f = FIG[Astro.props.lang].tcc;
+interface Props { lang: Lang; live?: boolean }
+const { lang, live = false } = Astro.props;
+const f = FIG[lang].tcc;
 const d = (s: number) => `--d:${s}s`;
-const X = (i: number) => 60 + (320 * Math.log10(i)) / 3;
-const Y = (t: number) => 250 - (222 * (Math.log10(t) + 2)) / 4;
-function curve(i0: number, i1: number, t: (i: number) => number) {
+function curve(c: { i0: number; i1: number; t: (i: number) => number }) {
   const n = 48, pts: string[] = [];
   for (let k = 0; k <= n; k++) {
-    const i = i0 * Math.pow(i1 / i0, k / n);
-    pts.push(`${X(i).toFixed(1)} ${Y(t(i)).toFixed(1)}`);
+    const i = c.i0 * Math.pow(c.i1 / c.i0, k / n);
+    pts.push(`${X(i).toFixed(1)} ${Y(Math.max(0.01, Math.min(100, c.t(i)))).toFixed(1)}`);
   }
   return 'M' + pts.join('L');
 }
-const relay = curve(10.3, 1000, (i) => (.3 * .14) / (Math.pow(i / 10, .02) - 1));
-const fuse = curve(4.83, 130, (i) => 60 / (Math.pow(i / 4, 2.5) - 1));
 const tLabels: [number, string][] = [[.01, '0.01'], [.1, '0.1'], [1, '1'], [10, '10'], [100, '100']];
+const x0 = X(FAULT.start).toFixed(1);
 ---
 {[1, 10, 100, 1000].map((i) => <path class="ln rule dr" pathLength="1" d={`M${X(i).toFixed(1)} 28V250`} style={d(0)} />)}
 {tLabels.map(([t, s]) => (
@@ -31,9 +30,16 @@ const tLabels: [number, string][] = [[.01, '0.01'], [.1, '0.1'], [1, '1'], [10, 
   </>
 ))}
 <path class="ln dr" pathLength="1" d="M60 28V250H380" style={d(.1)} />
-<path class="ln w3 dr" pathLength="1" d={fuse} style={d(.4)} />
-<path class="ln w3 dr" pathLength="1" d={relay} style={d(.7)} />
+<path class="ln w3 dr" pathLength="1" d={curve(FUSE)} style={d(.4)} />
+<path class="ln w3 dr" pathLength="1" d={curve(RELAY)} style={d(.7)} />
 <text class="sm fd" x="134" y="64" text-anchor="end" style={d(1)}>{f.fuse}</text>
 <text class="sm fd" x="330" y="132" text-anchor="middle" style={d(1.2)}>{f.relay}</text>
 <text class="sm fd" x="60" y="16" style={d(.2)}>{f.time}</text>
 <text class="sm fd" x="220" y="280" text-anchor="middle" style={d(.2)}>{f.current}</text>
+{live && (
+  <g class="tcc-live fd" style={d(1.3)}>
+    <path class="ln live-i" d={`M${x0} 28V250`} />
+    <circle class="tcc-dot" data-curve="fuse" cx={x0} cy="0" r="5" />
+    <circle class="tcc-dot" data-curve="relay" cx={x0} cy="0" r="5" />
+  </g>
+)}

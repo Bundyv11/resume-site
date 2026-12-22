@@ -6,7 +6,8 @@ import { RESUME, type Entry } from './resume';
   Work, co-op and activities come from the resume data, so both pages always agree.
 */
 
-export type FigKind = 'grid' | 'errors' | 'circuit' | 'route' | 'field' | 'pins' | 'sfc' | 'tcc';
+export const FIG_KINDS = ['grid', 'errors', 'circuit', 'route', 'field', 'pins', 'sfc', 'tcc', 'bot', 'midi', 'wifi'] as const;
+export type FigKind = (typeof FIG_KINDS)[number];
 export interface TlEntry extends Entry { fig?: FigKind; project?: string }
 export interface TlGroup { id: string; title: string; entries: TlEntry[] }
 
@@ -25,73 +26,79 @@ interface Copy {
 const COPY: Record<Lang, Copy> = {
   en: {
     role: 'Electrical Transmission & Distribution (ETD) Engineer at National Power Supply (NPS), Double A Power.',
-    printResume: 'Resume, print or PDF',
+    printResume: 'Resume (print or PDF)',
     experienceLabel: 'Experience',
     groups: { side: 'Side projects' },
     coursework: {
       plc: {
-        role: 'PLC course project: a four-way traffic light',
+        role: 'Four-way traffic light control on a PLC (course project)',
         org: 'Mechatronics and Industrial Automation, Chiang Mai University',
         when: '2026',
-        items: [{ text: 'An SFC sequence with pedestrian lamps and Auto and Manual modes on a Modicon M340, run in the simulator. Every change goes through 3 s of all-red.' }],
+        items: [
+          { text: 'Group project to program a four-way traffic light with pedestrian signals and Auto and Manual modes for a Modicon M340 in Unity Pro (SFC, Ladder, Structured Text); tested in the simulator only.' },
+          { text: 'Designed the HMI screen and wrote part of the control logic.' },
+        ],
         fig: 'sfc', project: 'plc-traffic-light',
       },
       mcu: {
-        role: 'Microcontroller coursework: timers on an ATmega328P',
+        role: 'ATmega328P timer programming (coursework)',
         org: 'Chiang Mai University',
         when: '2024 – 2026',
-        items: [{ text: 'Register-level C on an Arduino Uno: a 1 ms tick from Timer0, D10 blinking at 1 Hz, D13 stepping from 5 Hz down to 1 Hz.' }],
+        items: [{ text: 'Wrote register-level C on an Arduino Uno for a 1 ms Timer0 time base, LED outputs at set frequencies, a 4-digit display driven through shift registers and a UART command interface.' }],
         fig: 'pins', project: 'avr-timers',
       },
     },
     side: {
-      role: 'Working with AI coding agents',
+      role: 'Personal tools built with AI coding agents',
       org: 'Side projects',
       when: '2026',
       items: [
-        { text: 'A protection-curve (TCC) plotter, a Discord music bot, a MIDI-to-keyboard player and a Wi‑Fi diagnosis tool.' },
-        { text: 'I set the direction, made the design calls and tested them; the agents wrote most of the code.' },
+        { text: 'Developed a TCC protection-curve plotter, a Discord music bot, a MIDI-to-keyboard player and a Wi‑Fi diagnostic tool.' },
+        { text: 'Defined the requirements and tested each tool; the agents wrote most of the code.' },
       ],
       fig: 'tcc', project: 'working-with-ai',
     },
     skillsTitle: 'Skills',
     contactTitle: 'Contact',
-    contactText: 'Email is the quickest way to reach me.',
+    contactText: '',
   },
   th: {
     role: 'วิศวกรระบบส่งและจำหน่ายไฟฟ้า (Electrical Transmission & Distribution, ETD) ที่ National Power Supply (NPS), Double A Power',
-    printResume: 'เรซูเม่ สำหรับพิมพ์หรือ PDF',
+    printResume: 'เรซูเม่ (พิมพ์หรือบันทึกเป็น PDF)',
     experienceLabel: 'ประสบการณ์',
     groups: { side: 'โปรเจกต์ส่วนตัว' },
     coursework: {
       plc: {
-        role: 'โปรเจกต์วิชา PLC: ไฟจราจรสี่แยก',
+        role: 'ระบบควบคุมไฟจราจรสี่แยกด้วย PLC (โปรเจกต์รายวิชา)',
         org: 'วิชา Mechatronics and Industrial Automation มหาวิทยาลัยเชียงใหม่',
         when: '2026',
-        items: [{ text: 'ลำดับการทำงานแบบ SFC มีไฟคนข้าม โหมด Auto และ Manual บน Modicon M340 รันในซิมูเลเตอร์ ทุกครั้งที่เปลี่ยนทางต้องผ่านไฟแดงทุกทาง 3 วินาที' }],
+        items: [
+          { text: 'โปรเจกต์กลุ่ม ระบบควบคุมไฟจราจรสี่แยกพร้อมไฟคนข้าม โหมด Auto และ Manual สำหรับ Modicon M340 เขียนด้วย Unity Pro (SFC, Ladder, Structured Text) ทดสอบในซิมูเลเตอร์' },
+          { text: 'ออกแบบหน้าจอ HMI และเขียน logic ควบคุมบางส่วน' },
+        ],
         fig: 'sfc', project: 'plc-traffic-light',
       },
       mcu: {
-        role: 'งานวิชาไมโครคอนโทรลเลอร์: ไทเมอร์บน ATmega328P',
+        role: 'การเขียนโปรแกรมไทเมอร์บน ATmega328P (งานรายวิชา)',
         org: 'มหาวิทยาลัยเชียงใหม่',
         when: '2024 – 2026',
-        items: [{ text: 'เขียน C ระดับรีจิสเตอร์บน Arduino Uno: tick 1 ms จาก Timer0 ขา D10 กะพริบ 1 Hz ขา D13 ลดจาก 5 Hz ลงทีละขั้นจนถึง 1 Hz' }],
+        items: [{ text: 'เขียนภาษา C ระดับรีจิสเตอร์บน Arduino Uno: สร้างฐานเวลา 1 ms จาก Timer0 ขับ LED ตามความถี่ที่กำหนด ขับจอ 4 หลักผ่าน shift register และรับคำสั่งผ่าน UART' }],
         fig: 'pins', project: 'avr-timers',
       },
     },
     side: {
-      role: 'ทำงานร่วมกับ AI coding agent',
+      role: 'เครื่องมือส่วนตัวที่พัฒนาด้วย AI coding agent',
       org: 'โปรเจกต์ส่วนตัว',
       when: '2026',
       items: [
-        { text: 'โปรแกรมวาดกราฟ protection (TCC) บอทเปิดเพลงใน Discord โปรแกรม MIDI to keyboard และโปรแกรมหาสาเหตุ Wi‑Fi' },
-        { text: 'ผมกำหนดทิศทาง ตัดสินใจเรื่องการออกแบบ และทดสอบ ส่วน agent เขียนโค้ดเป็นส่วนใหญ่' },
+        { text: 'พัฒนาโปรแกรมวาดกราฟ TCC สำหรับงาน protection, บอทเปิดเพลงใน Discord, โปรแกรม MIDI to keyboard และโปรแกรมวิเคราะห์ปัญหา Wi‑Fi' },
+        { text: 'กำหนดความต้องการและทดสอบการใช้งานเอง ให้ agent เขียนโค้ดส่วนใหญ่' },
       ],
       fig: 'tcc', project: 'working-with-ai',
     },
     skillsTitle: 'ทักษะ',
     contactTitle: 'ติดต่อ',
-    contactText: 'ติดต่อทางอีเมลเร็วที่สุด',
+    contactText: '',
   },
 };
 

@@ -41,8 +41,8 @@ html:not(.motion) .caps { max-width: 40rem; margin: 0 auto; }
 html:not(.motion) .caps .cap + .cap { margin-top: 1.75rem; }
 
 /* ===================== Motion layout ===================== */
-html.motion .hd { position: fixed; top: 0; left: 0; right: 0; color: var(--hd-ink, #000); transition: color .25s; }
-html.motion .hd.solid { background: var(--paper); color: #000; }
+html.motion:has(.project-circuit) .hd { position: fixed; top: 0; left: 0; right: 0; color: var(--hd-ink, #000); transition: color .25s; }
+html.motion:has(.project-circuit) .hd.solid { background: var(--paper); color: #000; }
 html.motion .story { height: calc(var(--units) * var(--unit) + 100svh); }
 html.motion .stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; background: var(--paper); }
 html.motion .scene { position: absolute; inset: 0; overflow: hidden; }

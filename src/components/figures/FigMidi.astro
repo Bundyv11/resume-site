@@ -1,0 +1,40 @@
+---
+/* MIDI to keyboard: notes on a piano roll become timed key presses. With motion, a playhead loops and each key lights as its note starts. */
+import type { Lang } from '../../site';
+import { FIG } from '../../i18n/figures';
+
+interface Props { lang: Lang }
+const f = FIG[Astro.props.lang].midi;
+const d = (s: number) => `--d:${s}s`;
+const X0 = 48, BEAT = 43, ROW = 20, TOP = 20, LOOP = 4; // 8 beats in 4 s
+const rows = ['A4', 'G4', 'E4', 'D4', 'C4'];
+const keys = ['H', 'G', 'D', 'S', 'A'];
+/** [row, start beat, length in beats] */
+const notes: [number, number, number][] = [[4, 0, 1], [3, 1, 1], [2, 2, 1], [3, 3, .5], [2, 3.5, .5], [1, 4, 1], [0, 5, 1.5], [1, 6.5, .5], [2, 7, 1]];
+const nx = (b: number) => X0 + b * BEAT;
+---
+<text class="sm mu fd" x={X0} y="12" style={d(0)}>{f.file}</text>
+{rows.map((r, i) => (
+  <>
+    <path class="ln rule dr" pathLength="1" d={`M${X0} ${TOP + i * ROW}H392`} style={d(0)} />
+    <text class="xs fd" x="40" y={TOP + i * ROW + 14} text-anchor="end" style={d(.1)}>{r}</text>
+  </>
+))}
+<path class="ln rule dr" pathLength="1" d={`M${X0} ${TOP + 5 * ROW}H392`} style={d(0)} />
+{Array.from({ length: 9 }, (_, b) => (
+  <path class="ln rule dr" pathLength="1" d={`M${nx(b)} ${TOP}V${TOP + 5 * ROW}`} style={d(.05)} />
+))}
+{notes.map(([r, s, l], i) => (
+  <>
+    <rect class="ink fd" x={nx(s) + 1} y={TOP + r * ROW + 3} width={l * BEAT - 2} height="14" style={d(.3 + i * .08)} />
+    <path class="ln rule fd" d={`M${nx(s) + 10} ${TOP + r * ROW + 17}V158`} style={d(.5 + i * .08)} />
+    <g class="key fd" style={`--d:${.55 + i * .08}s;--kd:${(s * LOOP) / 8 - LOOP}s`}>
+      <rect class="keycap" x={nx(s)} y="158" width="20" height="22" />
+      <text class="xs b" x={nx(s) + 10} y="173" text-anchor="middle">{keys[r]}</text>
+    </g>
+  </>
+))}
+<text class="sm fd" x="40" y="174" text-anchor="end" style={d(.4)}>{f.keys}</text>
+<path class="ln dr" pathLength="1" d={`M${X0} 198H392`} style={d(.2)} />
+<text class="sm fd" x="220" y="218" text-anchor="middle" style={d(.3)}>{f.time}</text>
+<path class="ln ph" d={`M${X0} 16V184`} style={`--dx:${8 * BEAT}px`} />
