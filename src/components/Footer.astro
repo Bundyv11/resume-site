@@ -1,0 +1,16 @@
+---
+import { SITE, type Lang } from '../site';
+import { UI } from '../i18n/ui';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = UI[lang];
+---
+<footer class="ft">
+  <ul>
+    <li><a href={`mailto:${SITE.email}`}>{SITE.email}</a></li>
+    <li><a href={SITE.linkedin} rel="me">{t.linkedin}</a></li>
+    <li><a href={SITE.github} rel="me">{t.github}</a></li>
+  </ul>
+  <p>{t.footer}</p>
+</footer>

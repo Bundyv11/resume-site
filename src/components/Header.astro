@@ -1,0 +1,16 @@
+---
+import { href, type Lang } from '../site';
+import { UI } from '../i18n/ui';
+
+interface Props { lang: Lang; enPath: string; thPath: string }
+const { lang, enPath, thPath } = Astro.props;
+const t = UI[lang];
+const other = lang === 'en' ? 'th' : 'en';
+---
+<header class="hd" id="hd">
+  <a class="hd-name" href={href(lang, '/')}>{t.name}</a>
+  <nav aria-label={lang === 'th' ? 'เมนูหลัก' : 'Main'}>
+    <a class="hd-resume" href={href(lang, '/resume/')}>{t.resume}</a>
+    <a href={other === 'th' ? thPath : enPath} hreflang={other} lang={other} aria-label={t.otherLabel}>{t.other}</a>
+  </nav>
+</header>

@@ -1,0 +1,80 @@
+---
+import '@fontsource/barlow/400.css';
+import '@fontsource/barlow/500.css';
+import '@fontsource/barlow/600.css';
+import '@fontsource/barlow-condensed/600.css';
+import '@fontsource/bai-jamjuree/400.css';
+import '@fontsource/bai-jamjuree/600.css';
+import headFont from '@fontsource/barlow-condensed/files/barlow-condensed-latin-600-normal.woff2?url';
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { SITE, swapLang, type Lang } from '../site';
+import { UI } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+  title: string;
+  description: string;
+  /** Path of this page without the /th prefix, e.g. "/" or "/projects/avr-timers/". */
+  path: string;
+  /** Home page and the charge-lamp page: turn on the scroll story unless the visitor prefers reduced motion. */
+  story?: boolean;
+  skipTo?: string;
+  skipLabel?: string;
+  bodyClass?: string;
+  /** 404: keep out of search results, no canonical or language alternates */
+  noindex?: boolean;
+}
+
+const { lang, title, description, path, story = false, skipTo = '#main', skipLabel, bodyClass, noindex = false } = Astro.props;
+const t = UI[lang];
+const enPath = swapLang(path, 'en');
+const thPath = swapLang(path, 'th');
+const here = lang === 'th' ? thPath : enPath;
+const canonical = new URL(here, SITE.url).href;
+---
+<!doctype html>
+<html lang={lang} class={story ? 'story-page' : undefined}>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{title}</title>
+  <meta name="description" content={description}>
+  {noindex ? <meta name="robots" content="noindex"> : (
+    <>
+    <link rel="canonical" href={canonical}>
+    <link rel="alternate" hreflang="en" href={new URL(enPath, SITE.url).href}>
+    <link rel="alternate" hreflang="th" href={new URL(thPath, SITE.url).href}>
+    <link rel="alternate" hreflang="x-default" href={new URL(enPath, SITE.url).href}>
+    </>
+  )}
+  <meta property="og:type" content="profile">
+  <meta property="og:title" content={title}>
+  <meta property="og:description" content={description}>
+  <meta property="og:url" content={canonical}>
+  <meta property="og:locale" content={lang === 'th' ? 'th_TH' : 'en_US'}>
+  <meta name="theme-color" content="#E3E6E1">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href={headFont} as="font" type="font/woff2" crossorigin>
+  {story && (
+    <script is:inline>
+      // The scroll story runs only with JavaScript and without reduced motion.
+      // If the engine has not started after 4 s, fall back to the static page.
+      (function () {
+        var d = document.documentElement;
+        if (window.matchMedia && !matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) {
+          d.classList.add('motion');
+          setTimeout(function () { if (!d.classList.contains('ready')) d.classList.remove('motion'); }, 4000);
+        }
+      })();
+    </script>
+  )}
+</head>
+<body class={bodyClass}>
+  <a class="skip" href={skipTo}>{skipLabel ?? (skipTo === '#projects' ? t.skip : t.skipContent)}</a>
+  <Header lang={lang} enPath={enPath} thPath={thPath} />
+  <slot />
+  <Footer lang={lang} />
+</body>
+</html>
