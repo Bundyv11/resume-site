@@ -1,0 +1,74 @@
+---
+/*
+  One project page. The charge-lamp page carries the whole circuit story from the prototype;
+  the others show one drawing from the home page in its final state, then the write-up.
+*/
+import { render } from 'astro:content';
+import { href, type Lang } from '../site';
+import { UI } from '../i18n/ui';
+import S2Circuit from './home/S2Circuit.astro';
+import S3Haier from './home/S3Haier.astro';
+import S6Mcu from './home/S6Mcu.astro';
+import S7Plc from './home/S7Plc.astro';
+import S8Field from './home/S8Field.astro';
+import CircuitPageScript from './CircuitPageScript.astro';
+import { projectsOf } from '../lib';
+import '../styles/home.css';
+import '../styles/project.css';
+
+interface Props { lang: Lang; slug: string }
+const { lang, slug } = Astro.props;
+const t = UI[lang];
+const all = await projectsOf(lang);
+const i = all.findIndex((p) => p.slug === slug);
+const entry = all[i];
+const prev = all[i - 1], next = all[i + 1];
+const { Content } = await render(entry);
+const d = entry.data;
+const circuit = d.figure === 'circuit';
+---
+<main id="main" class={`project${circuit ? ' project-circuit' : ''}`}>
+  {circuit ? (
+    <div class="story" id="story" style="--units: 8; --unit: 112.5svh">
+      <div class="stage" id="stage">
+        <S2Circuit lang={lang} full title={d.title} lead={d.summary} />
+      </div>
+    </div>
+  ) : (
+    <header class="page p-head">
+      <h1>{d.title}</h1>
+      <p class="p-lead">{d.summary}</p>
+      <p class="p-ctx">{d.context}</p>
+    </header>
+  )}
+  {d.figure === 'errors' && <S3Haier lang={lang} bare />}
+  {d.figure === 'pins' && <S6Mcu lang={lang} bare />}
+  {d.figure === 'ladder' && <S7Plc lang={lang} bare />}
+  {d.figure === 'field' && <S8Field lang={lang} bare />}
+
+  <article class="page p-body" id="write-up" tabindex="-1">
+    {circuit && <p class="p-ctx">{d.context}</p>}
+    <div class="prose">
+      <Content />
+    </div>
+    {d.photos.length > 0 && (
+      <div class="p-photos">
+        {d.photos.map((ph) => (
+          <figure>
+            <img src={ph.src} alt={ph.alt} loading="lazy" decoding="async" />
+            {ph.caption && <figcaption>{ph.caption}</figcaption>}
+          </figure>
+        ))}
+      </div>
+    )}
+  </article>
+
+  <nav class="page p-nav" aria-label={t.projects}>
+    <ul>
+      {prev && <li class="p-prev"><a href={href(lang, `/projects/${prev.slug}/`)}><span>{t.prevProject}</span>{prev.data.breaker}</a></li>}
+      {next && <li class="p-next"><a href={href(lang, `/projects/${next.slug}/`)}><span>{t.nextProject}</span>{next.data.breaker}</a></li>}
+      <li class="p-all"><a href={href(lang, '/') + '#projects'}>{t.back}</a></li>
+    </ul>
+  </nav>
+</main>
+{circuit && <CircuitPageScript />}

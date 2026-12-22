@@ -1,0 +1,9 @@
+---
+import Base from '../../layouts/Base.astro';
+import ResumePage from '../../components/ResumePage.astro';
+import { RESUME } from '../../i18n/resume';
+const r = RESUME.en;
+---
+<Base lang="en" title={r.title} description={r.description} path="/resume/">
+  <ResumePage lang="en" />
+</Base>

@@ -1,0 +1,84 @@
+---
+/*
+  The resume as a plain page: no animation, prints on one A4 sheet.
+  Every line with a project links to its page; in print the links give way to the web address.
+*/
+import { SITE, href, type Lang } from '../site';
+import { UI } from '../i18n/ui';
+import { RESUME, type Entry } from '../i18n/resume';
+import '../styles/resume.css';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const r = RESUME[lang];
+const t = UI[lang];
+const web = SITE.url.replace(/^https:\/\//, '');
+const proj = (slug?: string) => (slug ? href(lang, `/projects/${slug}/`) : undefined);
+const groups: [string, Entry[]][] = [[r.sections.work, r.work], [r.sections.activities, r.activities]];
+---
+<main id="main" class="page cv">
+  <header class="cv-head">
+    <h1>{t.name}</h1>
+    <p class="cv-line">{r.headline}</p>
+    <ul class="cv-contact">
+      <li><a href={`mailto:${SITE.email}`}>{SITE.email}</a></li>
+      <li><a href={SITE.linkedin} rel="me">{t.linkedin}</a></li>
+      <li><a href={SITE.github} rel="me">{t.github} {SITE.githubName}</a></li>
+      <li class="print-only">{r.web}: {web}</li>
+    </ul>
+    <p class="no-print cv-print"><button type="button" onclick="window.print()">{t.print}</button></p>
+  </header>
+
+  {groups.map(([title, entries]) => (
+    <section class="cv-sec">
+      <h2>{title}</h2>
+      <div>
+        {entries.map((e) => (
+          <div class="cv-entry">
+            <p class="cv-role"><strong>{e.role}</strong><span class="cv-when">{e.when}</span></p>
+            <p class="cv-org">{e.org}</p>
+            <ul>
+              {e.items.map((it) => (
+                <li>{it.text}{it.project && <> <a class="cv-proj no-print" href={proj(it.project)}>{r.seeProject}</a></>}</li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </section>
+  ))}
+
+  <section class="cv-sec">
+    <h2>{r.sections.education}</h2>
+    <div class="cv-entry">
+      <p class="cv-role"><strong>{r.education.degree}</strong><span class="cv-when">{r.education.when}</span></p>
+      <p class="cv-org">{r.education.school}</p>
+      <ul>
+        <li>{r.education.project}</li>
+        <li>{r.education.coursesLabel}: {r.education.courses}</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="cv-sec">
+    <h2>{r.sections.skills}</h2>
+    <dl class="cv-skills">
+      {r.skills.map((s) => (
+        <div>
+          <dt>{s.area}</dt>
+          <dd>{s.text}{s.project && <> <a class="cv-proj no-print" href={proj(s.project)}>{r.seeProject}</a></>}</dd>
+        </div>
+      ))}
+    </dl>
+  </section>
+
+  <section class="cv-sec">
+    <h2>{r.sections.training}</h2>
+    <p>{r.training}</p>
+  </section>
+
+  <section class="cv-sec">
+    <h2>{r.sections.languages}</h2>
+    <ul class="cv-plain">{r.languages.map((l) => <li>{l}</li>)}</ul>
+  </section>
+</main>

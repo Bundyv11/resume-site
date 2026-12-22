@@ -1,0 +1,15 @@
+---
+import Base from '../../../layouts/Base.astro';
+import ProjectPage from '../../../components/ProjectPage.astro';
+import { projectsOf } from '../../../lib';
+import { UI } from '../../../i18n/ui';
+
+export async function getStaticPaths() {
+  return (await projectsOf('th')).map((p) => ({ params: { slug: p.slug }, props: { title: p.data.title, summary: p.data.summary, circuit: p.data.figure === 'circuit' } }));
+}
+const { slug } = Astro.params;
+const { title, summary, circuit } = Astro.props;
+---
+<Base lang="th" title={`${title} | ${UI.th.name}`} description={summary} path={`/projects/${slug}/`} story={circuit} skipTo={circuit ? "#write-up" : "#main"}>
+  <ProjectPage lang="th" slug={slug} />
+</Base>

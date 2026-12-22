@@ -1,0 +1,30 @@
+/* Project pages: title, one drawing in its scene colour, the write-up, then the way to the next project. */
+.p-head { padding-bottom: clamp(2rem, 6vh, 3.5rem); }
+.p-head h1 { font-size: clamp(2.75rem, 7vw, 5.5rem); max-width: 18ch; }
+:lang(th) .p-head h1 { font-size: clamp(2.25rem, 5.5vw, 4.25rem); }
+.p-lead { margin-top: 1.25rem; max-width: 40rem; font-size: 1.3125rem; line-height: 1.45; }
+:lang(th) .p-lead { line-height: 1.7; }
+.p-ctx { margin-top: .75rem; max-width: 40rem; font-size: .9375rem; color: var(--muted); }
+.p-body > .p-ctx { margin: 0 0 1.5rem; }
+.p-body:focus { outline: none; }
+
+/* the drawing: a full-width band in the scene's colour */
+.scene.bare { padding: clamp(2rem, 6vh, 4rem) var(--pad); }
+.scene.bare .art { width: min(100%, 34rem); aspect-ratio: 1; margin: 0 auto; }
+.s8.bare { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: 1rem 2rem; justify-items: center; }
+.s8.bare .art { width: min(100%, 30rem); }
+
+.p-photos { margin-top: 2.5rem; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr)); gap: 1.5rem; }
+.p-photos img { width: 100%; height: auto; }
+.p-photos figcaption { margin-top: .5rem; font-size: .9375rem; color: var(--muted); }
+
+.p-nav { padding-top: 0; padding-bottom: 1rem; }
+.p-nav ul { list-style: none; padding: 1.5rem 0 0; border-top: 1px solid var(--rule); display: flex; flex-wrap: wrap; gap: 1rem 3rem; }
+.p-nav a { display: inline-flex; flex-direction: column; min-height: 2.75rem; justify-content: center; font-weight: 500; font-size: 1.1875rem; }
+.p-nav span { font-weight: 400; font-size: .875rem; color: var(--muted); }
+.p-nav .p-all { margin-left: auto; align-self: end; }
+
+/* the charge-lamp page runs the whole circuit story */
+html.motion .project-circuit .s2-full { clip-path: none; pointer-events: auto; }
+.project-circuit .p-body { padding-top: clamp(3rem, 8vh, 5rem); }
+html:not(.motion) .project-circuit .s2-full { padding: clamp(2rem, 6vh, 4rem) var(--pad); }
