@@ -1,0 +1,34 @@
+---
+/*
+  F1: the lamp supply, drawn from the same wires and parts as the full circuit page,
+  scaled to fit. Parts appear in the order they come in on the circuit page.
+*/
+import type { Lang } from '../../site';
+import { FIG } from '../../i18n/figures';
+import { WIRES, PARTS } from '../../data/circuit';
+
+interface Props { lang: Lang }
+const f = FIG[Astro.props.lang].circuit;
+const d = (s: number) => `--d:${s}s`;
+const at = (p: number) => d(+(p * .2).toFixed(2));
+/** Circuit x 40–1170, y 60–560 → figure x 8–392, y 40–210 */
+const S = .34;
+const labels: [string, number, number, 'start' | 'middle' | 'end'][] = [
+  ['R1', 137, 106, 'middle'], ['ZD', 200, 160, 'start'], ['C1', 243, 168, 'start'], ['Q1', 291, 118, 'start'],
+  ['C2', 304, 188, 'end'], ['R2', 341, 152, 'middle'], [f.lamp, 365, 224, 'middle'],
+];
+const legend: [string, string][] = [['hv', f.legend[0]], ['ref', f.legend[1]], ['lamp', f.legend[2]], ['gnd', f.legend[3]]];
+---
+<g transform={`translate(8 40) scale(${S}) translate(-40 -60)`} class="sc">
+  {WIRES.map(([path, net, from]) => (
+    <path class:list={['ln', net === 'led' ? 'lamp' : net, 'dr']} pathLength="1" d={path} style={at(from)} />
+  ))}
+  {PARTS.map(([paths, from]) => paths.map((p) => <path class="ln dr" pathLength="1" d={p} style={at(from)} />))}
+</g>
+{labels.map(([t, x, y, a]) => <text class="sm fd" x={x} y={y} text-anchor={a} style={d(1.2)}>{t}</text>)}
+{legend.map(([net, t], i) => (
+  <>
+    <path class:list={['ln w3', net, 'dr']} pathLength="1" d={`M${16 + i * 96} 254H${34 + i * 96}`} style={d(1.3)} />
+    <text class="sm fd" x={40 + i * 96} y="259" style={d(1.3)}>{t}</text>
+  </>
+))}

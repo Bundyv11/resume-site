@@ -1,4 +1,4 @@
-/* Project pages: title, one drawing in its scene colour, the write-up, then the way to the next project. */
+/* Project pages: title, the drawing, the write-up, then the way to the next project. */
 .p-head { padding-bottom: clamp(2rem, 6vh, 3.5rem); }
 .p-head h1 { font-size: clamp(2.75rem, 7vw, 5.5rem); max-width: 18ch; }
 :lang(th) .p-head h1 { font-size: clamp(2.25rem, 5.5vw, 4.25rem); }
@@ -8,11 +8,10 @@
 .p-body > .p-ctx { margin: 0 0 1.5rem; }
 .p-body:focus { outline: none; }
 
-/* the drawing: a full-width band in the scene's colour */
-.scene.bare { padding: clamp(2rem, 6vh, 4rem) var(--pad); }
-.scene.bare .art { width: min(100%, 34rem); aspect-ratio: 1; margin: 0 auto; }
-.s8.bare { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: 1rem 2rem; justify-items: center; }
-.s8.bare .art { width: min(100%, 30rem); }
+/* the drawing, or two side by side */
+.p-figs { padding-top: 0; padding-bottom: clamp(1rem, 4vh, 2.5rem); display: grid; grid-template-columns: minmax(0, 32rem); gap: 2rem 3rem; }
+.p-figs--two { grid-template-columns: repeat(2, minmax(0, 32rem)); }
+@media (max-width: 52rem) { .p-figs--two { grid-template-columns: minmax(0, 32rem); } }
 
 .p-photos { margin-top: 2.5rem; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr)); gap: 1.5rem; }
 .p-photos img { width: 100%; height: auto; }
@@ -25,6 +24,5 @@
 .p-nav .p-all { margin-left: auto; align-self: end; }
 
 /* the charge-lamp page runs the whole circuit story */
-html.motion .project-circuit .s2-full { clip-path: none; pointer-events: auto; }
 .project-circuit .p-body { padding-top: clamp(3rem, 8vh, 5rem); }
 html:not(.motion) .project-circuit .s2-full { padding: clamp(2rem, 6vh, 4rem) var(--pad); }

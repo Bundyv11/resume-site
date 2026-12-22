@@ -1,0 +1,29 @@
+---
+/* PLC: the SFC for one direction. Four steps, a timed transition after each, then on to the next direction. */
+import type { Lang } from '../../site';
+import { FIG } from '../../i18n/figures';
+
+interface Props { lang: Lang }
+const f = FIG[Astro.props.lang].sfc;
+const d = (s: number) => `--d:${s}s`;
+const tops = [20, 84, 148, 212];
+/** Which lamp is lit in each step: 0 red (top), 1 yellow, 2 green (bottom). */
+const lit = [2, 2, 1, 0];
+---
+{tops.map((y, i) => (
+  <>
+    <rect class="ln dr" pathLength="1" x="30" y={y} width="112" height="40" style={d(i * .22)} />
+    <text class="b fd" x="86" y={y + 25} text-anchor="middle" style={d(.1 + i * .22)}>{f.steps[i]}</text>
+    <path class="ln dr" pathLength="1" d={`M86 ${y + 40}V${y + 64}`} style={d(.12 + i * .22)} />
+    <path class="ln w3 fd" d={`M74 ${y + 52}H98`} style={d(.16 + i * .22)} />
+    <text class="sm fd" x="106" y={y + 57} style={d(.18 + i * .22)}>{f.times[i]}</text>
+    <rect class="ln thin dr" pathLength="1" x="156" y={y + 2} width="16" height="36" style={d(.1 + i * .22)} />
+    {[0, 1, 2].map((k) => (
+      <circle class:list={[k === lit[i] ? 'ink' : 'ln thin', 'fd']} cx="164" cy={y + 9 + k * 11} r="4" style={d(.15 + i * .22)} />
+    ))}
+    {f.notes[i] && <text class="sm mu fd" x="184" y={y + 25} style={d(.2 + i * .22)}>{f.notes[i]}</text>}
+  </>
+))}
+<path class="ln dr" pathLength="1" d="M86 276H18V8H86V20" style={d(1)} />
+<path class="ln fd" d="M81 13L86 20L91 13" style={d(1.3)} />
+<text class="sm fd" x="26" y="294" style={d(1.2)}>{f.next}</text>

@@ -9,8 +9,9 @@ export interface ResumeCopy {
   title: string;
   description: string;
   headline: string;
-  sections: { work: string; activities: string; education: string; skills: string; training: string; languages: string; contact: string };
+  sections: { work: string; coop: string; activities: string; education: string; skills: string; training: string; languages: string; contact: string };
   work: Entry[];
+  coop: Entry[];
   activities: Entry[];
   education: { degree: string; school: string; when: string; project: string; coursesLabel: string; courses: string };
   skills: Skill[];
@@ -25,7 +26,7 @@ export const RESUME: Record<Lang, ResumeCopy> = {
     title: 'Resume, Chaiwat Khongmueng',
     description: 'One-page resume of Chaiwat Khongmueng, electrical engineer.',
     headline: 'Electrical Transmission & Distribution (ETD) Engineer at National Power Supply (NPS), Double A Power.',
-    sections: { work: 'Work', activities: 'Projects and activities', education: 'Education', skills: 'Skills', training: 'Training', languages: 'Languages', contact: 'Contact' },
+    sections: { work: 'Work experience', coop: 'Co-op', activities: 'Projects and activities', education: 'Education', skills: 'Skills', training: 'Training', languages: 'Languages', contact: 'Contact' },
     work: [
       {
         role: 'Electrical Transmission & Distribution (ETD) Engineer',
@@ -39,6 +40,8 @@ export const RESUME: Record<Lang, ResumeCopy> = {
           { text: 'Find replacements for obsolete equipment and manage critical spares.' },
         ],
       },
+    ],
+    coop: [
       {
         role: 'R&D co-op, Portable Air Conditioner team',
         org: 'Haier Electric (Thailand)',
@@ -60,19 +63,19 @@ export const RESUME: Record<Lang, ResumeCopy> = {
         ],
       },
       {
-        role: 'President, Electrical Engineering Student Club',
-        org: 'Chiang Mai University',
-        when: '2024',
-        items: [
-          { text: 'Led a club of about 20–30 members that powers campus events: 20–40 vendor stalls and stage lighting. More than 84,000 baht of income a year, no outside funding.', project: 'event-power' },
-        ],
-      },
-      {
         role: 'Electrical volunteer, Rap Nong Khuen Doi',
         org: 'Chiang Mai University',
         when: '2024, 2025',
         items: [
           { text: 'With the university electricians, installed power for 8–9 stations along the 14 km route up to Phra That Doi Suthep.', project: 'event-power' },
+        ],
+      },
+      {
+        role: 'President, Electrical Engineering Student Club',
+        org: 'Chiang Mai University',
+        when: '2024',
+        items: [
+          { text: 'Led a club of about 20–30 members that powers campus events: 20–40 vendor stalls and stage lighting. More than 84,000 baht of income a year, no outside funding.', project: 'event-power' },
         ],
       },
     ],
@@ -104,7 +107,7 @@ export const RESUME: Record<Lang, ResumeCopy> = {
     title: 'เรซูเม่ ชัยวัฒน์ คงเมือง',
     description: 'เรซูเม่หนึ่งหน้าของชัยวัฒน์ คงเมือง วิศวกรไฟฟ้า',
     headline: 'วิศวกรระบบส่งและจำหน่ายไฟฟ้า (Electrical Transmission & Distribution, ETD) ที่ National Power Supply (NPS), Double A Power',
-    sections: { work: 'การทำงาน', activities: 'โปรเจกต์และกิจกรรม', education: 'การศึกษา', skills: 'ทักษะ', training: 'การอบรม', languages: 'ภาษา', contact: 'ติดต่อ' },
+    sections: { work: 'ประสบการณ์ทำงาน', coop: 'ประสบการณ์ฝึกงาน (สหกิจศึกษา)', activities: 'โปรเจกต์และกิจกรรม', education: 'การศึกษา', skills: 'ทักษะ', training: 'การอบรม', languages: 'ภาษา', contact: 'ติดต่อ' },
     work: [
       {
         role: 'วิศวกรระบบส่งและจำหน่ายไฟฟ้า (ETD)',
@@ -118,6 +121,8 @@ export const RESUME: Record<Lang, ResumeCopy> = {
           { text: 'หาอุปกรณ์ทดแทนรุ่นที่เลิกผลิต และดูแลอะไหล่สำคัญ' },
         ],
       },
+    ],
+    coop: [
       {
         role: 'นักศึกษาสหกิจศึกษา ฝ่าย R&D ทีม Portable Air Conditioner',
         org: 'Haier Electric (Thailand)',
@@ -139,19 +144,19 @@ export const RESUME: Record<Lang, ResumeCopy> = {
         ],
       },
       {
-        role: 'ประธานชุมนุมไฟฟ้า',
-        org: 'มหาวิทยาลัยเชียงใหม่',
-        when: '2024',
-        items: [
-          { text: 'นำชุมนุมที่มีสมาชิกราว 20–30 คน เดินไฟงานกิจกรรมในมหาวิทยาลัย ร้านค้า 20–40 ร้านและไฟเวที รายได้มากกว่า 84,000 บาทต่อปี ไม่ใช้งบภายนอก', project: 'event-power' },
-        ],
-      },
-      {
         role: 'อาสาสมัครฝ่ายไฟฟ้า งานรับน้องขึ้นดอย',
         org: 'มหาวิทยาลัยเชียงใหม่',
         when: '2024, 2025',
         items: [
           { text: 'ช่วยช่างไฟของมหาวิทยาลัยติดตั้งไฟตามซุ้ม 8–9 ซุ้ม บนเส้นทาง 14 กิโลเมตรจนถึงพระธาตุดอยสุเทพ', project: 'event-power' },
+        ],
+      },
+      {
+        role: 'ประธานชุมนุมไฟฟ้า',
+        org: 'มหาวิทยาลัยเชียงใหม่',
+        when: '2024',
+        items: [
+          { text: 'นำชุมนุมที่มีสมาชิกราว 20–30 คน เดินไฟงานกิจกรรมในมหาวิทยาลัย ร้านค้า 20–40 ร้านและไฟเวที รายได้มากกว่า 84,000 บาทต่อปี ไม่ใช้งบภายนอก', project: 'event-power' },
         ],
       },
     ],

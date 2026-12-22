@@ -1,0 +1,18 @@
+---
+/* Work: a generic single-line diagram. Incoming line, transformer, busbar, five feeders with closed breakers. */
+const feeders = [72, 136, 200, 264, 328];
+const d = (s: number) => `--d:${s}s`;
+---
+<path class="ln hv w3 dr" pathLength="1" d="M200 24V58" style={d(0)} />
+<circle class="ln dr" pathLength="1" cx="200" cy="76" r="18" style={d(.15)} />
+<circle class="ln dr" pathLength="1" cx="200" cy="100" r="18" style={d(.25)} />
+<path class="ln hv w3 dr" pathLength="1" d="M200 118V156" style={d(.4)} />
+<rect class="cb fd" x="192" y="129" width="16" height="16" style={d(.55)} />
+<path class="ln hv w5 dr" pathLength="1" d="M48 156H352" style={d(.55)} />
+{feeders.map((x, i) => (
+  <>
+    <path class="ln hv w3 dr" pathLength="1" d={`M${x} 156V264`} style={d(.8 + i * .06)} />
+    <rect class="cb fd" x={x - 8} y="194" width="16" height="16" style={d(1.05 + i * .06)} />
+    <path class="ln dr" pathLength="1" d={`M${x - 7} 254L${x} 266L${x + 7} 254`} style={d(1.15 + i * .06)} />
+  </>
+))}

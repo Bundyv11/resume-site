@@ -1,19 +1,17 @@
 ---
 /*
   One project page. The charge-lamp page carries the whole circuit story from the prototype;
-  the others show one drawing from the home page in its final state, then the write-up.
+  the others show the drawing from the home page (event power shows two), then the write-up.
 */
 import { render } from 'astro:content';
 import { href, type Lang } from '../site';
 import { UI } from '../i18n/ui';
-import S2Circuit from './home/S2Circuit.astro';
-import S3Haier from './home/S3Haier.astro';
-import S6Mcu from './home/S6Mcu.astro';
-import S7Plc from './home/S7Plc.astro';
-import S8Field from './home/S8Field.astro';
+import CircuitStory from './circuit/CircuitStory.astro';
+import Figure from './figures/Figure.astro';
 import CircuitPageScript from './CircuitPageScript.astro';
+import FiguresScript from './FiguresScript.astro';
+import type { FigKind } from '../i18n/timeline';
 import { projectsOf } from '../lib';
-import '../styles/home.css';
 import '../styles/project.css';
 
 interface Props { lang: Lang; slug: string }
@@ -26,12 +24,13 @@ const prev = all[i - 1], next = all[i + 1];
 const { Content } = await render(entry);
 const d = entry.data;
 const circuit = d.figure === 'circuit';
+const figs: FigKind[] = circuit || !d.figure ? [] : d.figure === 'field' ? ['field', 'route'] : [d.figure];
 ---
 <main id="main" class={`project${circuit ? ' project-circuit' : ''}`}>
   {circuit ? (
     <div class="story" id="story" style="--units: 8; --unit: 112.5svh">
       <div class="stage" id="stage">
-        <S2Circuit lang={lang} full title={d.title} lead={d.summary} />
+        <CircuitStory lang={lang} title={d.title} lead={d.summary} />
       </div>
     </div>
   ) : (
@@ -41,10 +40,11 @@ const circuit = d.figure === 'circuit';
       <p class="p-ctx">{d.context}</p>
     </header>
   )}
-  {d.figure === 'errors' && <S3Haier lang={lang} bare />}
-  {d.figure === 'pins' && <S6Mcu lang={lang} bare />}
-  {d.figure === 'ladder' && <S7Plc lang={lang} bare />}
-  {d.figure === 'field' && <S8Field lang={lang} bare />}
+  {figs.length > 0 && (
+    <div class:list={['page', 'p-figs', { 'p-figs--two': figs.length > 1 }]}>
+      {figs.map((k) => <Figure kind={k} lang={lang} />)}
+    </div>
+  )}
 
   <article class="page p-body" id="write-up" tabindex="-1">
     {circuit && <p class="p-ctx">{d.context}</p>}
@@ -67,8 +67,8 @@ const circuit = d.figure === 'circuit';
     <ul>
       {prev && <li class="p-prev"><a href={href(lang, `/projects/${prev.slug}/`)}><span>{t.prevProject}</span>{prev.data.breaker}</a></li>}
       {next && <li class="p-next"><a href={href(lang, `/projects/${next.slug}/`)}><span>{t.nextProject}</span>{next.data.breaker}</a></li>}
-      <li class="p-all"><a href={href(lang, '/') + '#projects'}>{t.back}</a></li>
+      <li class="p-all"><a href={href(lang, '/') + '#experience'}>{t.back}</a></li>
     </ul>
   </nav>
 </main>
-{circuit && <CircuitPageScript />}
+{circuit ? <CircuitPageScript /> : <FiguresScript />}

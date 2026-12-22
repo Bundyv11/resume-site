@@ -1,0 +1,62 @@
+/*
+  Drawings on paper. Same meaning as the rest of the site, in shades dark enough for the light background:
+  orange = power line, blue = 5.6 V reference, green = 4.9 V / logic high, grey = 0 V / logic low, red = closed breaker.
+*/
+.fig {
+  --f-hv: #D9580A;
+  --f-ref: #2F6FD0;
+  --f-lamp: #1E8C4A;
+  --f-gnd: #6B767E;
+  --f-live: #C8102E;
+  --f-bulb: #FFE2A8;
+  --f-rule: #A9AEA6;
+  margin: 0;
+}
+.fig svg { width: 100%; height: auto; overflow: visible; }
+.fig figcaption { margin-top: .5rem; font-size: .875rem; line-height: 1.45; color: var(--muted); max-width: 40ch; }
+
+.fig .ln { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; }
+.fig .sc .ln { stroke-width: 6; }
+.fig .thin { stroke-width: 1.25; }
+.fig .w3 { stroke-width: 3; }
+.fig .w4 { stroke-width: 4; }
+.fig .w5 { stroke-width: 5; }
+.fig .rule { stroke: var(--f-rule); stroke-width: 1; }
+.fig .hv { stroke: var(--f-hv); }
+.fig .ref { stroke: var(--f-ref); }
+.fig .lamp { stroke: var(--f-lamp); }
+.fig .gnd { stroke: var(--f-gnd); }
+.fig .cb { fill: var(--f-live); }
+.fig .ink { fill: var(--ink); stroke: none; }
+.fig .bulb { fill: var(--f-bulb); stroke: var(--ink); stroke-width: 1.5; }
+.fig .beam { fill: var(--f-bulb); opacity: .75; }
+.fig .band { fill: rgba(0, 0, 0, .055); }
+.fig .dot { fill: var(--ink); }
+.fig .dot-o { fill: var(--paper); stroke: var(--ink); stroke-width: 2; }
+
+.fig text { font-family: var(--body); font-size: 14px; fill: var(--ink); }
+.fig .sm { font-size: 13px; }
+.fig .xs { font-size: 12px; }
+.fig .b { font-weight: 600; }
+.fig .mu { fill: var(--muted); }
+
+/* Draw-in: only with motion on; without it every drawing is complete. */
+html.motion .fig-d .dr {
+  stroke-dasharray: 1 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset .8s cubic-bezier(.45, 0, .2, 1) var(--d, 0s);
+}
+html.motion .fig-d .fd { opacity: 0; transition: opacity .35s ease var(--d, 0s); }
+html.motion .fig-d.on .dr { stroke-dashoffset: 0; }
+html.motion .fig-d.on .fd { opacity: 1; }
+html.motion .fig-d.on .beam { opacity: .75; }
+
+/* Phones: the drawings scale down with the screen, so their words get a little bigger */
+@media (max-width: 719px) {
+  .fig text { font-size: 15px; }
+  .fig .sm { font-size: 14px; }
+  .fig .xs { font-size: 13px; }
+}
+
+/* Each drawing paints on its own layer while it draws in, so the rest of the page is not repainted with it */
+html.motion .fig-d svg { will-change: transform; }

@@ -6,6 +6,7 @@
 import { SITE, href, type Lang } from '../site';
 import { UI } from '../i18n/ui';
 import { RESUME, type Entry } from '../i18n/resume';
+import Heading from './Heading.astro';
 import '../styles/resume.css';
 
 interface Props { lang: Lang }
@@ -14,7 +15,7 @@ const r = RESUME[lang];
 const t = UI[lang];
 const web = SITE.url.replace(/^https:\/\//, '');
 const proj = (slug?: string) => (slug ? href(lang, `/projects/${slug}/`) : undefined);
-const groups: [string, Entry[]][] = [[r.sections.work, r.work], [r.sections.activities, r.activities]];
+const groups: [string, Entry[]][] = [[r.sections.work, r.work], [r.sections.coop, r.coop], [r.sections.activities, r.activities]];
 ---
 <main id="main" class="page cv">
   <header class="cv-head">
@@ -31,7 +32,7 @@ const groups: [string, Entry[]][] = [[r.sections.work, r.work], [r.sections.acti
 
   {groups.map(([title, entries]) => (
     <section class="cv-sec">
-      <h2>{title}</h2>
+      <h2><Heading text={title} /></h2>
       <div>
         {entries.map((e) => (
           <div class="cv-entry">

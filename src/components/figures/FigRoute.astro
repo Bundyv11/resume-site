@@ -1,0 +1,33 @@
+---
+/* Volunteer: one straight feeder along the 14 km route, nine lit stations, the last at the stupa on the summit. */
+import type { Lang } from '../../site';
+import { FIG } from '../../i18n/figures';
+
+interface Props { lang: Lang }
+const f = FIG[Astro.props.lang].route;
+const d = (s: number) => `--d:${s}s`;
+const lamps = [50, 86, 122, 158, 194, 230, 266, 302, 360];
+const km = (k: number) => 30 + k * (330 / 14);
+const r = 6.4;
+---
+<rect class="ln dr" pathLength="1" x="14" y="128" width="16" height="24" style={d(0)} />
+<path class="ln hv w3 dr" pathLength="1" d="M30 140H338" style={d(.1)} />
+{lamps.map((x, i) => (
+  <>
+    <path class="ln hv dr" pathLength="1" d={`M${x} 140V160`} style={d(.35 + i * .07)} />
+    <circle class="bulb fd" cx={x} cy="170" r="10" style={d(.45 + i * .07)} />
+    <path class="ln thin fd" d={`M${x - r} ${170 - r}L${x + r} ${170 + r}M${x + r} ${170 - r}L${x - r} ${170 + r}`} style={d(.45 + i * .07)} />
+  </>
+))}
+<g class="fd" style={d(.9)}>
+  <path class="ln" d="M338 128H382V140H338ZM344 118H376V128H344Z" />
+  <path class="ln" d="M348 118C348 96 372 96 372 118" />
+  <path class="ln" d="M354 102L360 58L366 102" />
+</g>
+<text class="sm fd" x="388" y="42" text-anchor="end" style={d(1)}>{f.summit}</text>
+<path class="ln rule dr" pathLength="1" d={`M30 222H360`} style={d(.9)} />
+{Array.from({ length: 8 }, (_, i) => (
+  <path class="ln rule fd" d={`M${km(i * 2)} 216V228`} style={d(1)} />
+))}
+<text class="sm fd" x="30" y="246" text-anchor="middle" style={d(1.1)}>{f.start}</text>
+<text class="sm fd" x="360" y="246" text-anchor="middle" style={d(1.1)}>{f.km}</text>

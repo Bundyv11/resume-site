@@ -1,0 +1,7 @@
+---
+/* A section title whose bracketed ending stays on one line, e.g. "ประสบการณ์ฝึกงาน (สหกิจศึกษา)". */
+interface Props { text: string }
+const { text } = Astro.props;
+const m = text.match(/^(.*\S)\s+(\([^)]*\))$/);
+---
+{m ? <>{m[1]} <span class="nw">{m[2]}</span></> : text}

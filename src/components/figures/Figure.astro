@@ -1,0 +1,33 @@
+---
+/*
+  One drawing, 400 units wide on a 400 × 300 grid. Every drawing uses the same line weights and paper colours,
+  so they sit level with each other. Each view box is cropped to its drawing plus an 8-unit margin. With motion on, lines draw in once the drawing scrolls into view.
+*/
+import type { Lang } from '../../site';
+import type { FigKind } from '../../i18n/timeline';
+import { FIG } from '../../i18n/figures';
+import FigGrid from './FigGrid.astro';
+import FigErrors from './FigErrors.astro';
+import FigCircuit from './FigCircuit.astro';
+import FigRoute from './FigRoute.astro';
+import FigField from './FigField.astro';
+import FigPins from './FigPins.astro';
+import FigSfc from './FigSfc.astro';
+import FigTcc from './FigTcc.astro';
+import '../../styles/figures.css';
+
+interface Props { kind: FigKind; lang: Lang; caption?: boolean; class?: string }
+const { kind, lang, caption = true, class: cls } = Astro.props;
+const f = FIG[lang][kind];
+const VIEW: Record<FigKind, string> = {
+  grid: '0 16 400 258', errors: '0 0 400 300', circuit: '0 45 400 224', route: '0 21 400 235',
+  field: '0 72 400 196', pins: '0 12 400 240', sfc: '0 0 400 300', tcc: '0 0 400 290',
+};
+const Draw = { grid: FigGrid, errors: FigErrors, circuit: FigCircuit, route: FigRoute, field: FigField, pins: FigPins, sfc: FigSfc, tcc: FigTcc }[kind];
+---
+<figure class:list={['fig', 'fig-d', `fig-${kind}`, cls]}>
+  <svg viewBox={VIEW[kind]} role="img" aria-label={f.label}>
+    <Draw lang={lang} />
+  </svg>
+  {caption && <figcaption>{f.caption}</figcaption>}
+</figure>

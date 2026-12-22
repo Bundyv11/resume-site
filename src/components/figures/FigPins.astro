@@ -1,0 +1,58 @@
+---
+/*
+  Microcontroller: the ATmega328P in its DIP-28 package and the two outputs over 5 s.
+  D13 (PB5, pin 19) steps 5, 4, 3, 2, 1 Hz, one step a second; D10 (PB2, pin 16) blinks at 1 Hz.
+*/
+import type { Lang } from '../../site';
+import { FIG } from '../../i18n/figures';
+
+interface Props { lang: Lang }
+const f = FIG[Astro.props.lang].pins;
+const d = (s: number) => `--d:${s}s`;
+const X0 = 150, PER_S = 48;
+const pinY = (pin: number) => 51 + 14 * (pin <= 14 ? pin - 1 : 28 - pin);
+
+/** High intervals in seconds for one trace, starting high at each second. */
+function highs(freqOfSecond: (s: number) => number): [number, number][] {
+  const out: [number, number][] = [];
+  for (let s = 0; s < 5; s++) {
+    const half = .5 / freqOfSecond(s);
+    for (let t = s; t < s + 1 - 1e-9; t += 2 * half) out.push([t, t + half]);
+  }
+  return out;
+}
+function trace(hs: [number, number][], hi: number, lo: number) {
+  const x = (t: number) => +(X0 + t * PER_S).toFixed(1);
+  let wave = `M${X0} ${lo}`, tops = '';
+  for (const [a, b] of hs) {
+    wave += `H${x(a)}V${hi}H${x(b)}V${lo}`;
+    tops += `M${x(a)} ${hi}H${x(b)}`;
+  }
+  return { wave: wave + `H${X0 + 5 * PER_S}`, tops };
+}
+const t13 = trace(highs((s) => 5 - s), 74, 96);
+const t10 = trace(highs(() => 1), 166, 188);
+---
+<text class="sm fd" x="46" y="32" text-anchor="middle" style={d(0)}>ATmega328P</text>
+<rect class="ln dr" pathLength="1" x="16" y="44" width="60" height="200" style={d(0)} />
+<path class="ln thin fd" d="M40 44A6 6 0 0 0 52 44" style={d(.2)} />
+{Array.from({ length: 14 }, (_, i) => (
+  <path class="ln w4 fd" d={`M8 ${51 + 14 * i}H16M76 ${51 + 14 * i}H84`} style={d(.2)} />
+))}
+<text class="xs fd" x="70" y={pinY(19) + 4} text-anchor="end" style={d(.3)}>19</text>
+<text class="xs fd" x="70" y={pinY(16) + 4} text-anchor="end" style={d(.3)}>16</text>
+{[0, 1, 2, 3, 4, 5].map((s) => (
+  <path class="ln rule dr" pathLength="1" d={`M${X0 + s * PER_S} 64V198`} style={d(.3)} />
+))}
+<path class="ln thin dr" pathLength="1" d={`M84 ${pinY(19)}H104V96H${X0}`} style={d(.4)} />
+<path class="ln thin dr" pathLength="1" d={`M84 ${pinY(16)}H120V188H${X0}`} style={d(.45)} />
+<text class="sm fd" x={X0} y="56" style={d(.5)}>{f.d13}</text>
+<text class="sm fd" x="390" y="56" text-anchor="end" style={d(.5)}>{f.f13}</text>
+<path class="ln gnd dr" pathLength="1" d={t13.wave} style={d(.6)} />
+<path class="ln lamp w3 fd" d={t13.tops} style={d(1.3)} />
+<text class="sm fd" x={X0} y="148" style={d(.6)}>{f.d10}</text>
+<text class="sm fd" x="390" y="148" text-anchor="end" style={d(.6)}>{f.f10}</text>
+<path class="ln gnd dr" pathLength="1" d={t10.wave} style={d(.7)} />
+<path class="ln lamp w3 fd" d={t10.tops} style={d(1.4)} />
+<path class="ln dr" pathLength="1" d={`M${X0} 206V218M${X0} 212H${X0 + PER_S}M${X0 + PER_S} 206V218`} style={d(1)} />
+<text class="sm fd" x={X0 + PER_S / 2} y="236" text-anchor="middle" style={d(1.1)}>{f.sec}</text>

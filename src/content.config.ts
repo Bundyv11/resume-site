@@ -13,7 +13,8 @@ const projects = defineCollection({
     context: z.string(),
     summary: z.string(),
     order: z.number(),
-    figure: z.string().optional(),
+    /** Drawing for the page: the charge-lamp page runs the full circuit story instead. */
+    figure: z.enum(['grid', 'errors', 'circuit', 'route', 'field', 'pins', 'sfc', 'tcc']).optional(),
     photos: z
       .array(z.object({ src: z.string(), alt: z.string(), caption: z.string().optional() }))
       .default([]),

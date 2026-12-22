@@ -10,6 +10,6 @@ export async function getStaticPaths() {
 const { slug } = Astro.params;
 const { title, summary, circuit } = Astro.props;
 ---
-<Base lang="en" title={`${title}, ${UI.en.name}`} description={summary} path={`/projects/${slug}/`} story={circuit} skipTo={circuit ? "#write-up" : "#main"}>
+<Base lang="en" title={`${title}, ${UI.en.name}`} description={summary} path={`/projects/${slug}/`} motion skipTo={circuit ? "#write-up" : "#main"}>
   <ProjectPage lang="en" slug={slug} />
 </Base>

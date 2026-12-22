@@ -1,0 +1,87 @@
+---
+/*
+  The home page. A resume-shaped timeline, newest first: work, co-op, activities, education, side projects.
+  The spine is a feeder: with motion on, the orange line follows the reader down and each entry's breaker
+  closes as the line reaches it. Without motion, the line is live and every breaker is closed.
+*/
+import { SITE, href, type Lang } from '../site';
+import { UI } from '../i18n/ui';
+import { timeline } from '../i18n/timeline';
+import Figure from './figures/Figure.astro';
+import Heading from './Heading.astro';
+import '../styles/timeline.css';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = UI[lang];
+const tl = timeline(lang);
+const proj = (slug: string) => href(lang, `/projects/${slug}/`);
+---
+<main id="main" class="home">
+  <header class="hero">
+    <h1>{t.name}</h1>
+    <p class="hero-role">{tl.role}</p>
+    <ul class="hero-links">
+      <li><a href={`mailto:${SITE.email}`}>{SITE.email}</a></li>
+      <li><a href={SITE.linkedin} rel="me">{t.linkedin}</a></li>
+      <li><a href={SITE.github} rel="me">{t.github} {SITE.githubName}</a></li>
+      <li><a class="hero-cv" href={href(lang, '/resume/')}>{tl.printResume}</a></li>
+    </ul>
+  </header>
+
+  <div class="tl" id="experience" tabindex="-1" aria-label={tl.experienceLabel}>
+    <div class="tl-spine" aria-hidden="true"><span class="tl-live"></span></div>
+    <div class="tl-src" aria-hidden="true">
+      <svg class="tl-k" viewBox="-14 -4 28 52" width="28" height="52">
+        <circle cx="0" cy="0" r="3.5" class="k-dot" />
+        <path class="k-arc" d="M-7 44A7 7 0 0 0 7 44" />
+        <line class="k-blade" x1="0" y1="0" x2="0" y2="43" />
+      </svg>
+    </div>
+
+    {tl.groups.map((g) => (
+      <section class="tl-g" aria-labelledby={`g-${g.id}`}>
+        <h2 class="tl-gh" id={`g-${g.id}`}><span class="tl-bus" aria-hidden="true"></span><span><Heading text={g.title} /></span></h2>
+        {g.entries.map((e) => (
+          <article class="tl-e">
+            <p class="tl-when">{e.when}</p>
+            <span class="tl-cb" aria-hidden="true"><span class="tl-tap"></span></span>
+            <div class="tl-text">
+              <h3>{e.role}</h3>
+              <p class="tl-org">{e.org}</p>
+              <ul>{e.items.map((it) => <li>{it.text}</li>)}</ul>
+              {e.project && (
+                <p class="tl-more"><a href={proj(e.project)}>{tl.seeProject}<span class="visually-hidden">: {e.role}</span> <span aria-hidden="true">→</span></a></p>
+              )}
+            </div>
+            {e.fig && <Figure kind={e.fig} lang={lang} class="tl-fig" />}
+          </article>
+        ))}
+      </section>
+    ))}
+  </div>
+
+  <section class="end" aria-labelledby="skills-h">
+    <div class="end-in">
+      <div>
+        <h2 id="skills-h">{tl.skillsTitle}</h2>
+        <dl class="skills">
+          {tl.skills.map((s) => (
+            <div><dt>{s.area}</dt><dd>{s.text}</dd></div>
+          ))}
+        </dl>
+      </div>
+      <div class="contact">
+        <h2>{tl.contactTitle}</h2>
+        <p>{tl.contactText}</p>
+        <p class="mail"><a href={`mailto:${SITE.email}`}>{SITE.email}</a></p>
+        <p><a href={SITE.linkedin} rel="me">{t.linkedin}</a> · <a href={SITE.github} rel="me">{t.github} {SITE.githubName}</a></p>
+        <p><a href={href(lang, '/resume/')}>{tl.printResume}</a></p>
+      </div>
+    </div>
+  </section>
+</main>
+<script>
+  import { startTimeline } from '../scripts/timeline';
+  startTimeline();
+</script>

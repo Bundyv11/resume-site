@@ -4,8 +4,8 @@ breaker: "PLC"
 tag: "งานในวิชาเรียน ปี 2026"
 context: "งานในวิชา Mechatronics and Industrial Automation มหาวิทยาลัยเชียงใหม่ ปี 2026"
 summary: "ไฟจราจรพร้อมไฟคนข้ามและโหมด Auto กับ Manual เขียนให้ Modicon M340 ใน Unity Pro และรันในซิมูเลเตอร์"
-order: 5
-figure: ladder
+order: 4
+figure: sfc
 ---
 
 ## ปัญหา

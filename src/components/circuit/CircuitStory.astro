@@ -1,28 +1,28 @@
 ---
+/*
+  The charge-lamp page: the whole circuit story from circuit-scene.html.
+  Static (no JavaScript or reduced motion): the finished schematic, then the captions in order.
+  With motion: a sticky stage run by scripts/circuit/page.ts.
+*/
 import type { Lang } from '../../site';
-import { href } from '../../site';
-import { HOME } from '../../i18n/home';
-import { UI } from '../../i18n/ui';
+import { CIRCUIT } from '../../i18n/circuit';
 import { WIRES, PARTS, LABELS, solve, valueText, STATIC_VIEWBOX } from '../../data/circuit';
-import { uOfP } from '../../data/story';
+import '../../styles/circuit.css';
 
-interface Props { lang: Lang; full?: boolean; title?: string; lead?: string }
-const { lang, full = false, title, lead } = Astro.props;
-const c = HOME[lang].circuit;
+interface Props { lang: Lang; title: string; lead: string }
+const { lang, title, lead } = Astro.props;
+const c = CIRCUIT[lang];
 const s = solve(88);
 const labelText = (l: (typeof LABELS)[number][0]) =>
   'key' in l ? c[l.key] : 'text' in l ? l.text : valueText(l.value, s);
-const last = c.cap.length - 1;
 ---
-<section class={`scene s2 ${full ? 's2-full' : ''}`} data-scene="s2" data-tone="dark" aria-labelledby={full ? 's2-title' : 's2-c0'}>
-  {full && <div class="dark m-only"></div>}
-  {full && (
-    <div class="p-title">
-      <h1 id="s2-title">{title}</h1>
-      <p>{lead}</p>
-    </div>
-  )}
-  <div class="fig">
+<section class="scene s2 s2-full" aria-labelledby="s2-title">
+  <div class="dark m-only"></div>
+  <div class="p-title">
+    <h1 id="s2-title">{title}</h1>
+    <p>{lead}</p>
+  </div>
+  <div class="c-fig">
     <svg class="circuit" viewBox={STATIC_VIEWBOX} role="img" aria-label={c.svg}>
       <defs>
         <radialGradient id="gLamp"><stop offset="0" stop-color="#46E07A" stop-opacity=".95" /><stop offset=".35" stop-color="#46E07A" stop-opacity=".35" /><stop offset="1" stop-color="#46E07A" stop-opacity="0" /></radialGradient>
@@ -52,20 +52,15 @@ const last = c.cap.length - 1;
         <div class="cap" data-p={i}>
           <h2 id={`s2-c${i}`}>{cap[0]}</h2>
           <p>{cap[1]}</p>
-          {i === last && !full && (
-            <p class="cap-link"><a href={href(lang, '/projects/battery-status-lamp/')} data-u={uOfP(6.6)}>{UI[lang].projectPage}</a></p>
-          )}
         </div>
       ))}
       <div class="drain m-only">
-        <label class="visually-hidden" for={full ? 'pack-full' : 'pack'}>{c.drain}</label>
-        <input id={full ? 'pack-full' : 'pack'} type="range" min="60" max="88" step="0.1" value="88" data-u={uOfP(6.5)} />
+        <label class="visually-hidden" for="pack">{c.drain}</label>
+        <input id="pack" type="range" min="60" max="88" step="0.1" value="88" />
       </div>
     </div>
     <canvas class="plot m-only" role="img" aria-label={c.plot}></canvas>
   </div>
-  {full && <div class="flood m-only"></div>}
-  {full && (
-    <div class="outro m-only" aria-hidden="true"><p class="outro-h">{c.outro[0]}</p><p>{c.outro[1]}</p></div>
-  )}
+  <div class="flood m-only"></div>
+  <div class="outro m-only" aria-hidden="true"><p class="outro-h">{c.outro[0]}</p><p>{c.outro[1]}</p></div>
 </section>

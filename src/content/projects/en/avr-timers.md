@@ -4,7 +4,7 @@ breaker: "Microcontroller"
 tag: "Coursework"
 context: "Coursework, Chiang Mai University, 2024–2026"
 summary: "Register-level timers on an Arduino Uno: a 1 ms tick, a 1 s clock, and pins that blink at set frequencies."
-order: 4
+order: 5
 figure: pins
 ---
 

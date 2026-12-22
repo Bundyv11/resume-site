@@ -4,7 +4,7 @@ breaker: "โมเดลทำนายแอร์"
 tag: "สหกิจศึกษา Haier ปี 2025"
 context: "สหกิจศึกษา ฝ่าย R&D, Haier Electric (Thailand), 2 พ.ค. – 15 ต.ค. 2025"
 summary: "โมเดลตัวแทน (surrogate model) ที่ทำนาย Cooling Capacity และ Power ของแอร์จากค่าที่ได้จากการทดสอบในแล็บ คลาดเคลื่อนไม่เกิน 1.6% กับข้อมูลใหม่ 5 ชุดที่สภาวะมาตรฐาน"
-order: 2
+order: 1
 figure: errors
 ---
 

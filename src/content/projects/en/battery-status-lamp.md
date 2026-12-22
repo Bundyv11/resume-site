@@ -4,7 +4,7 @@ breaker: "Charge lamp supply"
 tag: "CMU F1 Club, 2025"
 context: "Circuit design, CMU F1 Club go-kart, 2025"
 summary: "A hand-built linear supply that runs a green charge lamp from the go-kart's 80 V battery bus."
-order: 1
+order: 2
 figure: circuit
 ---
 

@@ -4,7 +4,7 @@ breaker: "Event power"
 tag: "EE student club, 2024–2025"
 context: "President, Electrical Engineering Student Club, CMU, 2024. Volunteer, Rap Nong Khuen Doi, 2024 and 2025"
 summary: "Temporary power for 20–40 vendor stalls and stage lighting at campus events, and power for stations along the 14 km freshman walk."
-order: 6
+order: 3
 figure: field
 ---
 

@@ -4,7 +4,7 @@ breaker: "AC performance model"
 tag: "Haier co-op, 2025"
 context: "R&D co-op, Haier Electric (Thailand), 2 May – 15 Oct 2025"
 summary: "A surrogate model that predicts an air conditioner's cooling capacity and power from lab test values: within 1.6% on 5 new tests at standard conditions."
-order: 2
+order: 1
 figure: errors
 ---
 

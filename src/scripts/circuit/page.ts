@@ -1,11 +1,11 @@
 /*
   The charge-lamp project page: the whole circuit story from circuit-scene.html, p from 0 to 8.
   Paper opens like a door into the dark, the circuit builds, the pack drains, the lamp floods the page.
-  Same rule as the home page: the page scrolls natively and the drawing follows the scroll with a little lag.
+  The page scrolls natively and the drawing follows the scroll with a little lag.
 */
-import { VMAX, VMIN } from '../data/circuit';
-import { circuit } from './home/circuit';
-import { clamp, ramp, ease, mix, opacity, setStyle, $ } from './home/util';
+import { VMAX, VMIN } from '../../data/circuit';
+import { circuit } from './circuit';
+import { clamp, ramp, ease, mix, opacity, setStyle, $ } from './util';
 
 const STEPS = 8;
 

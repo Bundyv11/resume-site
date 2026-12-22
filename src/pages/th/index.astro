@@ -1,9 +1,9 @@
 ---
 import Base from '../../layouts/Base.astro';
-import Home from '../../components/home/Home.astro';
+import Home from '../../components/Home.astro';
 import { UI } from '../../i18n/ui';
 const t = UI.th;
 ---
-<Base lang="th" title={t.homeTitle} description={t.homeDescription} path="/" story skipTo="#projects">
+<Base lang="th" title={t.homeTitle} description={t.homeDescription} path="/" motion skipTo="#experience">
   <Home lang="th" />
 </Base>

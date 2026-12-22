@@ -1,0 +1,44 @@
+---
+/* President: one board, two feeders. Festoon lights over the stalls; stage lights on a truss. */
+import type { Lang } from '../../site';
+import { FIG } from '../../i18n/figures';
+
+interface Props { lang: Lang }
+const f = FIG[Astro.props.lang].field;
+const d = (s: number) => `--d:${s}s`;
+const stalls = [24, 88, 152];
+const bulbs = [30, 54, 78, 102, 126, 150, 174, 198];
+const pars = [312, 336, 360];
+const zig = Array.from({ length: 9 }, (_, i) => `${282 + i * 13} ${i % 2 ? 80 : 92}`).join('L');
+---
+<path class="ln rule dr" pathLength="1" d="M8 236H392" style={d(0)} />
+{stalls.map((x, i) => (
+  <>
+    <rect class="ln dr" pathLength="1" x={x} y="180" width="52" height="56" style={d(.15 + i * .08)} />
+    <path class="ln dr" pathLength="1" d={`M${x - 4} 180H${x + 56}L${x + 50} 166H${x + 2}Z`} style={d(.25 + i * .08)} />
+  </>
+))}
+<rect class="ln dr" pathLength="1" x="220" y="150" width="32" height="86" style={d(.1)} />
+<rect class="cb fd" x="231" y="162" width="10" height="10" style={d(.35)} />
+<rect class="cb fd" x="231" y="186" width="10" height="10" style={d(.4)} />
+<path class="ln hv w3 dr" pathLength="1" d="M236 150V96H24" style={d(.45)} />
+{bulbs.map((x, i) => (
+  <>
+    <path class="ln thin fd" d={`M${x} 96V104`} style={d(.8 + i * .04)} />
+    <circle class="bulb fd" cx={x} cy="110" r="6" style={d(.8 + i * .04)} />
+  </>
+))}
+<path class="ln dr" pathLength="1" d="M282 236V80M386 236V80M282 80H386M282 92H386" style={d(.2)} />
+<path class="ln thin dr" pathLength="1" d={`M${zig}`} style={d(.35)} />
+<rect class="ln dr" pathLength="1" x="282" y="214" width="104" height="22" style={d(.3)} />
+<path class="ln hv w3 dr" pathLength="1" d="M252 200H290V100H372" style={d(.5)} />
+{pars.map((x, i) => (
+  <>
+    <path class="beam fd" d={`M${x - 5} 120L${x - 16} 206H${x + 16}L${x + 5} 120Z`} style={d(1.15 + i * .06)} />
+    <path class="ln thin fd" d={`M${x} 100V106`} style={d(.9 + i * .06)} />
+    <rect class="ink fd" x={x - 6} y="106" width="12" height="14" style={d(.9 + i * .06)} />
+  </>
+))}
+<text class="sm fd" x="114" y="258" text-anchor="middle" style={d(1)}>{f.stalls}</text>
+<text class="sm fd" x="236" y="258" text-anchor="middle" style={d(1)}>{f.board}</text>
+<text class="sm fd" x="334" y="258" text-anchor="middle" style={d(1)}>{f.stage}</text>

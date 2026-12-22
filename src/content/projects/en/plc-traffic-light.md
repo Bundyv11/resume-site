@@ -4,8 +4,8 @@ breaker: "PLC"
 tag: "Coursework, 2026"
 context: "Coursework, Mechatronics and Industrial Automation, Chiang Mai University, 2026"
 summary: "A traffic light with pedestrian signals and Auto and Manual modes, programmed for a Modicon M340 in Unity Pro and run in the simulator."
-order: 5
-figure: ladder
+order: 4
+figure: sfc
 ---
 
 ## Problem

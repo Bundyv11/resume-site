@@ -1,6 +1,6 @@
 # resume.chaiwatgo.com
 
-Portfolio and resume of Chaiwat Khongmueng, in English and Thai. Static site built with Astro and GSAP, published on GitHub Pages.
+Portfolio and resume of Chaiwat Khongmueng, in English and Thai. Static site built with Astro, published on GitHub Pages. No front-end framework; the little motion there is uses plain CSS and TypeScript.
 
 ## Run it
 
@@ -18,24 +18,29 @@ Node version: see `.nvmrc`.
 | What | Where |
 |---|---|
 | Project write-ups, one file per language | `src/content/projects/en/*.md`, `src/content/projects/th/*.md` |
-| Home page words, all scenes | `src/i18n/home.ts` |
-| Resume | `src/i18n/resume.ts` |
+| Resume, and the work / co-op / activities on the home timeline | `src/i18n/resume.ts` |
+| Home timeline: groups, order, coursework and side-project entries | `src/i18n/timeline.ts` |
+| Words inside and under the drawings | `src/i18n/figures.ts` |
+| Charge-lamp page story words | `src/i18n/circuit.ts` |
 | Menu, footer and other short strings | `src/i18n/ui.ts` |
 | Email, LinkedIn, GitHub, domain | `src/site.ts` |
-| Drawings and timing of the home story | `src/data/story.ts`, `src/data/circuit.ts` |
-| Home story code, one file per scene | `src/scripts/home/` |
+| The drawings, one file each (400 units wide, same line weights) | `src/components/figures/` |
+| Timeline line and breakers; drawings drawing in | `src/scripts/timeline.ts`, `src/scripts/figures.ts` |
+| Charge-lamp circuit: data, story code, styles | `src/data/circuit.ts`, `src/scripts/circuit/`, `src/styles/circuit.css` |
 
 ## Add a project
 
-1. Add `src/content/projects/en/<slug>.md` and `src/content/projects/th/<slug>.md` with the same front matter fields as the others (`title`, `breaker`, `tag`, `context`, `summary`, `order`).
-2. `order` sets its place on the project list and in the previous/next links.
-3. Photos: put them in `public/projects/<slug>/` and list them under `photos:` (`src`, `alt`, optional `caption`). Strip metadata first; the pre-commit check refuses images that still carry it.
+1. Add `src/content/projects/en/<slug>.md` and `src/content/projects/th/<slug>.md` with the same front matter fields as the others (`title`, `breaker`, `tag`, `context`, `summary`, `order`, optional `figure`).
+2. `order` sets its place in the previous/next links; keep it in timeline order.
+3. `figure` picks one of the drawings in `src/components/figures/` (`grid`, `errors`, `circuit`, `route`, `field`, `pins`, `sfc`, `tcc`).
+4. To show it on the home timeline, link a resume line to the slug (`project:` in `src/i18n/resume.ts`) or add an entry in `src/i18n/timeline.ts`.
+5. Photos: put them in `public/projects/<slug>/` and list them under `photos:` (`src`, `alt`, optional `caption`). Strip metadata first; the pre-commit check refuses images that still carry it.
 
-The project page, its breaker on the home page's single-line diagram and the sitemap entry are all created from these files.
+The project page and its sitemap entry are created from these files.
 
 ## Motion
 
-The home page and the charge-lamp page play a scroll story. Without JavaScript, with reduced motion, or if the story fails to start within 4 s, the same pages show every drawing in its final state as a normal page.
+Home page: an orange line runs down the timeline as you scroll and each entry's breaker closes when the line reaches it; drawings draw themselves in once. Project pages: drawings draw in. The charge-lamp page plays the full circuit story. Without JavaScript, with reduced motion, or if the page script fails to start within 4 s, every page shows its finished state: line live, breakers closed, drawings complete.
 
 ## Publish
 

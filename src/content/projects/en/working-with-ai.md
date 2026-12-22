@@ -4,7 +4,8 @@ breaker: "Working with AI"
 tag: "Side projects, 2026"
 context: "Side projects, 2026"
 summary: "Tools built with AI coding agents. I set the direction, made the decisions and tested them; the agents wrote most of the code."
-order: 3
+order: 6
+figure: tcc
 ---
 
 Some of my side projects were written mostly by AI coding agents. My part was deciding what to build, making the design calls, and testing the result in real use. They show how far I can take that way of working.

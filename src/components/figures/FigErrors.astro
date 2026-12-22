@@ -1,0 +1,36 @@
+---
+/* Co-op: error of the model on 5 new tests, in percent. No capacity or power values, only the error. */
+import type { Lang } from '../../site';
+import { FIG } from '../../i18n/figures';
+import { ERRORS } from '../../data/errors';
+
+interface Props { lang: Lang }
+const f = FIG[Astro.props.lang].errors;
+const y = (pct: number) => 140 - pct * 50;
+const xs = [92, 148, 204, 260, 316];
+const ticks: [number, string][] = [[2, '+2%'], [1, '+1%'], [0, '0'], [-1, '−1%'], [-2, '−2%']];
+const d = (s: number) => `--d:${s}s`;
+---
+<rect class="band fd" x="64" y={y(1.6)} width="276" height={y(-1.6) - y(1.6)} style={d(.1)} />
+{ticks.map(([v, t]) => (
+  <>
+    <path class:list={['ln', v === 0 ? 'thin' : 'rule', 'dr']} pathLength="1" d={`M64 ${y(v)}H340`} style={d(0)} />
+    <text class="sm fd" x="56" y={y(v) + 4} text-anchor="end" style={d(.1)}>{t}</text>
+  </>
+))}
+<text class="sm fd" x="346" y={y(1.6) + 4} style={d(.2)}>+1.6%</text>
+<text class="sm fd" x="346" y={y(-1.6) + 4} style={d(.2)}>−1.6%</text>
+{ERRORS.map(([cap, pow], i) => (
+  <>
+    <path class="ln dr" pathLength="1" d={`M${xs[i] - 8} 140V${y(cap)}`} style={d(.35 + i * .1)} />
+    <path class="ln dr" pathLength="1" d={`M${xs[i] + 8} 140V${y(pow)}`} style={d(.4 + i * .1)} />
+    <circle class="dot fd" cx={xs[i] - 8} cy={y(cap)} r="5" style={d(.6 + i * .1)} />
+    <circle class="dot-o fd" cx={xs[i] + 8} cy={y(pow)} r="5" style={d(.65 + i * .1)} />
+    <text class="sm fd" x={xs[i]} y="266" text-anchor="middle" style={d(.2)}>{i + 1}</text>
+  </>
+))}
+<text class="fd" x="202" y="290" text-anchor="middle" style={d(.2)}>{f.test}</text>
+<circle class="dot fd" cx="70" cy="17" r="5" style={d(.1)} />
+<text class="fd" x="82" y="22" style={d(.1)}>{f.capacity}</text>
+<circle class="dot-o fd" cx="172" cy="17" r="5" style={d(.1)} />
+<text class="fd" x="184" y="22" style={d(.1)}>{f.power}</text>

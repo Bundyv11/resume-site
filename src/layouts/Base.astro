@@ -18,8 +18,8 @@ interface Props {
   description: string;
   /** Path of this page without the /th prefix, e.g. "/" or "/projects/avr-timers/". */
   path: string;
-  /** Home page and the charge-lamp page: turn on the scroll story unless the visitor prefers reduced motion. */
-  story?: boolean;
+  /** Pages with motion (timeline line, drawings that draw in, the circuit story): on unless the visitor prefers reduced motion. */
+  motion?: boolean;
   skipTo?: string;
   skipLabel?: string;
   bodyClass?: string;
@@ -27,7 +27,7 @@ interface Props {
   noindex?: boolean;
 }
 
-const { lang, title, description, path, story = false, skipTo = '#main', skipLabel, bodyClass, noindex = false } = Astro.props;
+const { lang, title, description, path, motion = false, skipTo = '#main', skipLabel, bodyClass, noindex = false } = Astro.props;
 const t = UI[lang];
 const enPath = swapLang(path, 'en');
 const thPath = swapLang(path, 'th');
@@ -35,7 +35,7 @@ const here = lang === 'th' ? thPath : enPath;
 const canonical = new URL(here, SITE.url).href;
 ---
 <!doctype html>
-<html lang={lang} class={story ? 'story-page' : undefined}>
+<html lang={lang}>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -57,10 +57,10 @@ const canonical = new URL(here, SITE.url).href;
   <meta name="theme-color" content="#E3E6E1">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="preload" href={headFont} as="font" type="font/woff2" crossorigin>
-  {story && (
+  {motion && (
     <script is:inline>
-      // The scroll story runs only with JavaScript and without reduced motion.
-      // If the engine has not started after 4 s, fall back to the static page.
+      // Motion runs only with JavaScript and without reduced motion.
+      // If the page script has not started after 4 s, fall back to the static page.
       (function () {
         var d = document.documentElement;
         if (window.matchMedia && !matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) {
@@ -72,7 +72,7 @@ const canonical = new URL(here, SITE.url).href;
   )}
 </head>
 <body class={bodyClass}>
-  <a class="skip" href={skipTo}>{skipLabel ?? (skipTo === '#projects' ? t.skip : t.skipContent)}</a>
+  <a class="skip" href={skipTo}>{skipLabel ?? t.skipContent}</a>
   <Header lang={lang} enPath={enPath} thPath={thPath} />
   <slot />
   <Footer lang={lang} />
