@@ -1,18 +1,23 @@
 ---
 /*
-  One project page. The charge-lamp page carries the whole circuit story from the prototype;
-  the others show their drawings, then the write-up. With `inline`, drawing n sits beside section n.
+  One project page.
+  With a `story` in the front matter: the scroll story first (the charge-lamp page keeps its own circuit story),
+  then the write-up with the same drawing pinned beside it, lighting the part being read.
+  Without: the title, the drawings, then the write-up. With `inline`, drawing n sits beside section n.
 */
 import { render } from 'astro:content';
 import { href, type Lang } from '../site';
 import { UI } from '../i18n/ui';
 import CircuitStory from './circuit/CircuitStory.astro';
+import StoryFor from './story/StoryFor.astro';
 import Figure from './figures/Figure.astro';
 import CircuitPageScript from './CircuitPageScript.astro';
+import StoryScript from './StoryScript.astro';
 import FiguresScript from './FiguresScript.astro';
 import type { FigKind } from '../i18n/timeline';
 import { projectsOf } from '../lib';
 import '../styles/project.css';
+import '../styles/story.css';
 
 interface Props { lang: Lang; slug: string }
 const { lang, slug } = Astro.props;
@@ -23,23 +28,25 @@ const entry = all[i];
 const prev = all[i - 1], next = all[i + 1];
 const { Content } = await render(entry);
 const d = entry.data;
-const circuit = d.figures[0] === 'circuit';
-const figs: FigKind[] = circuit ? [] : d.figures;
+const kind = d.story;
+const figs: FigKind[] = kind ? [] : d.figures;
 /** Inline pages: split the rendered write-up at each h2 and pair section n with drawing n. */
 const sections = d.inline ? (entry.rendered?.html ?? '').split(/(?=<h2[\s>])/).filter((s) => s.trim()) : [];
 ---
-<main id="main" class={`project${circuit ? ' project-circuit' : ''}`}>
-  {circuit ? (
+<main id="main" class:list={['project', { 'project-circuit': kind === 'circuit', 'project-story': kind }]}>
+  {kind === 'circuit' ? (
     <div class="story" id="story" style="--units: 8; --unit: 112.5svh">
       <div class="stage" id="stage">
         <CircuitStory lang={lang} title={d.title} lead={d.summary} />
       </div>
     </div>
+  ) : kind ? (
+    <StoryFor kind={kind} lang={lang} part="story" title={d.title} lead={d.summary} />
   ) : (
     <header class="page p-head">
       <h1>{d.title}</h1>
       <p class="p-lead">{d.summary}</p>
-      <p class="p-ctx">{d.context}</p>
+      <p class="p-ctx">{d.context.map((l, n) => <>{n > 0 && <br />}{l}</>)}</p>
     </header>
   )}
   {figs.length > 0 && !d.inline && (
@@ -48,9 +55,16 @@ const sections = d.inline ? (entry.rendered?.html ?? '').split(/(?=<h2[\s>])/).f
     </div>
   )}
 
-  <article class="page p-body" id="write-up" tabindex="-1">
-    {circuit && <p class="p-ctx">{d.context}</p>}
-    {d.inline ? (
+  <article class:list={['page', 'p-body', { 'p-explain': kind }]} id="write-up" tabindex="-1">
+    {kind && <p class="p-ctx">{d.context.map((l, n) => <>{n > 0 && <br />}{l}</>)}</p>}
+    {kind ? (
+      <div class="p-grid">
+        <StoryFor kind={kind} lang={lang} part="pin" />
+        <div class="prose">
+          <Content />
+        </div>
+      </div>
+    ) : d.inline ? (
       <div class="p-rows">
         {sections.map((html, n) => (
           <section class="p-row">
@@ -84,4 +98,4 @@ const sections = d.inline ? (entry.rendered?.html ?? '').split(/(?=<h2[\s>])/).f
     </ul>
   </nav>
 </main>
-{circuit ? <CircuitPageScript /> : <FiguresScript />}
+{kind === 'circuit' ? <CircuitPageScript /> : kind ? <StoryScript /> : <FiguresScript />}

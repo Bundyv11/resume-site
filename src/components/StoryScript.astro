@@ -1,0 +1,10 @@
+---
+// Runs a project's scroll story and the drawing pinned beside its write-up.
+---
+<script>
+  import { startStory } from '../scripts/story/engine';
+  import { startPins } from '../scripts/story/pin';
+  startStory();
+  startPins();
+  document.documentElement.classList.add('ready');
+</script>

@@ -1,0 +1,175 @@
+---
+/*
+  PLC traffic light, one sheet of 1400 × 700 drawing units (data/story/plc.ts):
+  left, the four-way intersection from above, as an HMI screen shows it: roads, crossings, a signal head and a
+  pedestrian lamp on each approach, queued cars; right, the SFC sequence for one direction and the cycle on time bars.
+  An illustration, not the actual HMI screen. In the story, lines draw by p (data-d / data-o) and the lamps, cars,
+  clock and active step follow the simulated time (scripts/story/plc.ts). The markup's own state is direction 1 on green,
+  which is what the static page and the pinned copy show.
+*/
+import type { Lang } from '../../../site';
+import { PLC as COPY } from '../../../i18n/story/plc';
+import { CARS, HEADS, SFC, BAR, STEPS, RUSH_GREEN, share } from '../../../data/story/plc';
+
+interface Props { lang: Lang; mode: 'story' | 'pin' }
+const { lang, mode } = Astro.props;
+const w = COPY[lang].words;
+const stepName = [w.step0, w.step1, w.step2, w.step3];
+const stepTime = [w.time0, w.time1, w.time2, w.time3];
+const story = mode === 'story';
+const at = (a: number, b: number) => (story ? `${a} ${b}` : undefined);
+/** Lamps, the active step's highlight and its token change in the story; the pinned copy draws only the lit ones,
+    since the pin's focus sets the opacity of every part it dims and would bring back the unlit ones. */
+const drawn = (lit: boolean) => story || lit;
+
+const COLORS = ['r', 'y', 'g'] as const;
+const LAMP_KEYS = { r: 'manual', y: '', g: '' };
+const STEP_KEYS = ['green', 'preyellow', 'yellow', 'allred'];
+/** Direction 1 green, the rest red: the state the markup shows. */
+const lit = (d: number, c: string) => (d === 0 ? c === 'g' : c === 'r');
+
+// crossings: stripes across each arm, 20 to 64 units out from the box (x 360–480, y 290–410)
+const across = [366, 382, 398, 414, 430, 446, 462];
+const along = [298, 314, 330, 346, 362, 378, 394];
+// time bars: one direction's four steps, four times
+function segments(green: number) {
+  const len = [green, ...STEPS.slice(1)];
+  const out: { x: number; w: number; step: number }[] = [];
+  let t = 0;
+  for (let d = 0; d < 4; d++) len.forEach((s, step) => { out.push({ x: BAR.x + t * BAR.k, w: s * BAR.k, step }); t += s; });
+  return out;
+}
+const normal = segments(STEPS[0]);
+const rush = segments(RUSH_GREEN);
+const SEG = ['f-lamp', 'f-lamp plc-pre', 'f-amber', 'f-live'];
+const end = (green: number) => BAR.x + 4 * share(green) * BAR.k;
+// SFC: the boxes' centre line, the loop back to the first step above it and below the last transition
+const MID = SFC.x + SFC.w / 2;
+const LOOP_TOP = SFC.tops[0] - 20, LOOP_END = SFC.tops[3] + SFC.pitch;
+---
+{story && (
+  <defs>
+    <radialGradient id="plc-gr"><stop offset="0" stop-color="#FF4D5E" stop-opacity=".8" /><stop offset="1" stop-color="#FF4D5E" stop-opacity="0" /></radialGradient>
+    <radialGradient id="plc-gy"><stop offset="0" stop-color="#FFB020" stop-opacity=".8" /><stop offset="1" stop-color="#FFB020" stop-opacity="0" /></radialGradient>
+    <radialGradient id="plc-gg"><stop offset="0" stop-color="#46E07A" stop-opacity=".85" /><stop offset="1" stop-color="#46E07A" stop-opacity="0" /></radialGradient>
+  </defs>
+)}
+
+{story && (
+  <g class="ghost m-only">
+    <path d="M360 20V290H40M480 20V290H800M360 680V410H40M480 680V410H800" />
+    {SFC.tops.map((y) => <path d={`M${SFC.x} ${y}h${SFC.w}v${SFC.h}h${-SFC.w}Z`} />)}
+  </g>
+)}
+
+{/* roads, crossings, stop lines */}
+<g data-k="hmi manual">
+  <path class="plc-road" d="M360 20H480V290H800V410H480V680H360V410H40V290H360Z" data-o={at(.45, .6)} />
+  <path class="ln mute w2" d="M360 20V290H40M480 20V290H800M360 680V410H40M480 680V410H800" data-d={at(.45, .7)} />
+  <path class="ln faint w2 plc-dash" d="M420 20V214M420 486V680M40 350H284M556 350H800" data-o={at(.6, .7)} />
+  <path class="ln w4" d="M420 214H480M556 350V410M360 486H420M284 290V350" data-d={at(.65, .75)} />
+</g>
+<g data-k="hmi ped manual" data-o={at(.6, .72)}>
+  {across.map((x) => <><rect class="f-faint" x={x} y="226" width="8" height="44" /><rect class="f-faint" x={x} y="430" width="8" height="44" /></>)}
+  {along.map((y) => <><rect class="f-faint" x="296" y={y} width="44" height="8" /><rect class="f-faint" x="500" y={y} width="44" height="8" /></>)}
+</g>
+
+{/* direction numbers */}
+<g data-k="hmi manual" data-o={at(.75, .85)}>
+  <text class="t-sm t-mu" x="500" y="100">{w.dir} 1</text>
+  <text class="t-sm t-mu" x="784" y="452" text-anchor="end">{w.dir} 2</text>
+  <text class="t-sm t-mu" x="340" y="596" text-anchor="end">{w.dir} 3</text>
+  <text class="t-sm t-mu" x="56" y="276">{w.dir} 4</text>
+</g>
+
+{/* queued cars */}
+{CARS.map((c, d) => {
+  const vertical = c.go[0] === 0;
+  return [0, 1, 2].map((k) => {
+    const cx = c.at[0] + c.back[0] * k, cy = c.at[1] + c.back[1] * k;
+    const [w0, h0] = vertical ? [18, 34] : [34, 18];
+    return <rect class="plc-car" x={cx - w0 / 2} y={cy - h0 / 2} width={w0} height={h0} rx="4" data-car={`${d}-${k}`} data-k="hmi manual" data-o={at(.85, .95)} />;
+  });
+})}
+
+{/* signal heads and pedestrian lamps */}
+{HEADS.map((h, d) => {
+  const vertical = h.d[0] === 0;
+  const x0 = h.r[0] - (vertical ? 12 : 14), y0 = h.r[1] - (vertical ? 14 : 12);
+  return (
+    <>
+      <rect class="ln w2" x={x0} y={y0} width={vertical ? 24 : 64} height={vertical ? 64 : 24} rx="3" data-d={at(.7, .85)} data-k="hmi manual" />
+      {COLORS.map((c, i) => {
+        const cx = h.r[0] + h.d[0] * i, cy = h.r[1] + h.d[1] * i;
+        return (
+          <>
+            {story && <circle class="glow" cx={cx} cy={cy} r="26" fill={`url(#plc-g${c})`} opacity={lit(d, c) ? 1 : 0} data-glow={`${d}-${c}`} />}
+            <circle class="plc-off" cx={cx} cy={cy} r="7" data-o={at(.8, .9)} data-k={`hmi ${LAMP_KEYS[c]}`.trim()} />
+            {drawn(lit(d, c)) && <circle class={`plc-${c}`} cx={cx} cy={cy} r="7" opacity={lit(d, c) ? 1 : 0} data-lamp={`${d}-${c}`} data-k={`hmi ${LAMP_KEYS[c]}`.trim()} />}
+          </>
+        );
+      })}
+      <g data-k="hmi ped manual">
+        <rect class="ln w2" x={h.ped[0]} y={h.ped[1]} width="24" height="24" rx="3" data-d={at(.75, .88)} />
+        {drawn(d !== 0) && <rect class="plc-pr" x={h.ped[0] + 5} y={h.ped[1] + 5} width="14" height="14" rx="2" opacity={d === 0 ? 0 : 1} data-ped={`${d}-r`} />}
+        {drawn(d === 0) && <rect class="plc-pg" x={h.ped[0] + 5} y={h.ped[1] + 5} width="14" height="14" rx="2" opacity={d === 0 ? 1 : 0} data-ped={`${d}-g`} />}
+      </g>
+    </>
+  );
+})}
+
+{/* clock and state, as on the HMI */}
+{story && <text class="t-xl t-b m-only" x="60" y="172" data-clock data-o={at(.95, 1.05)}>t = 00 {w.s}</text>}
+<text class="t-sm t-mu" x="60" y="208" data-phase data-o={at(.95, 1.05)} data-k="hmi manual">{w.auto} · {w.dir} 1 · {stepName[0]}</text>
+
+{/* SFC: the four steps of one direction, then the next direction */}
+<text class="t-sm t-mu" x={SFC.x} y={LOOP_TOP - 12} data-o={at(.9, 1)} data-k="sfc">{w.sfc}</text>
+{SFC.tops.map((y, i) => (
+  <>
+    {drawn(i === 0) && <rect class="plc-hi" x={SFC.x} y={y} width={SFC.w} height={SFC.h} opacity={i === 0 ? 1 : 0} data-step={i} data-k={`sfc ${STEP_KEYS[i]}`} />}
+    <rect class="ln" x={SFC.x} y={y} width={SFC.w} height={SFC.h} data-d={at(.95 + i * .06, 1.1 + i * .06)} data-k={`sfc ${STEP_KEYS[i]}`} />
+    {drawn(i === 0) && <circle class="f-lamp" cx={SFC.x + 18} cy={y + SFC.h / 2} r="6" opacity={i === 0 ? 1 : 0} data-token={i} data-k={`sfc ${STEP_KEYS[i]}`} />}
+    <text class="t-b" x={SFC.x + SFC.w / 2 + 8} y={y + SFC.h / 2 + 7} text-anchor="middle" data-o={at(1 + i * .06, 1.1 + i * .06)} data-k={`sfc ${STEP_KEYS[i]}`}>{stepName[i]}</text>
+    <g data-k={`sfc ${STEP_KEYS[i]}`} data-o={at(1.02 + i * .06, 1.12 + i * .06)}>
+      <path class="ln" d={`M${MID} ${y + SFC.h}V${y + SFC.pitch}`} />
+      <path class="ln w4" d={`M${MID - 12} ${y + (SFC.h + SFC.pitch) / 2}H${MID + 12}`} />
+      <text class="t-sm" x={SFC.x + SFC.w + 18} y={y + SFC.h / 2 + 6}>{stepTime[i]}</text>
+    </g>
+  </>
+))}
+<text class="t-sm t-mu" x={SFC.x + SFC.w + 78} y={SFC.tops[0] + SFC.h / 2 + 6} data-o={at(1.1, 1.2)} data-k="sfc rush green">{w.rushNote}</text>
+<text class="t-sm t-mu" x={SFC.x + SFC.w + 78} y={SFC.tops[1] + SFC.h / 2 + 6} data-o={at(1.1, 1.2)} data-k="sfc preyellow">{w.ped}</text>
+<g data-k="sfc cycle">
+  <path class="ln" d={`M${MID} ${LOOP_END}H${SFC.x - 20}V${LOOP_TOP}H${MID}V${SFC.tops[0] - 3}`} data-d={at(1.2, 1.4)} />
+  <path class="ln" d={`M${MID - 6} ${SFC.tops[0] - 11}L${MID} ${SFC.tops[0] - 3}L${MID + 6} ${SFC.tops[0] - 11}`} data-o={at(1.38, 1.42)} />
+  <text class="t-sm t-mu" x={SFC.x} y={LOOP_END + 24} data-o={at(1.3, 1.4)}>{w.next}</text>
+</g>
+
+{/* the cycle on time bars: four directions in turn, 84 s; 116 s at rush hour */}
+<g data-k="cycle">
+  <text class="t-sm t-mu" x={BAR.x} y={BAR.y - 12} data-o={at(1.1, 1.2)}>{w.normal}</text>
+  <text class="t-sm" x={end(STEPS[0]) + 10} y={BAR.y + 14} data-o={at(1.15, 1.25)}>84 {w.s}</text>
+  {[0, 1, 2, 3].map((d) => <text class="t-sm t-mu" x={BAR.x + (d + 0.5) * share(STEPS[0]) * BAR.k} y={BAR.y + 38} text-anchor="middle" data-o={at(1.15, 1.25)}>{d + 1}</text>)}
+</g>
+{normal.map((s, i) => <rect class={SEG[s.step]} x={s.x} y={BAR.y} width={s.w} height={BAR.h} data-o={at(1.05 + i * .006, 1.12 + i * .006)} data-k={`cycle ${STEP_KEYS[s.step]}`} />)}
+{story && <path class="ln w2 m-only" d={`M${BAR.x} ${BAR.y - 6}V${BAR.y + BAR.h + 6}`} data-playhead data-o={at(1.1, 1.2)} />}
+<g data-k="cycle rush">
+  <text class="t-sm t-mu" x={BAR.x} y={BAR.rushY - 12} data-o={at(5.55, 5.65)}>{w.rush}</text>
+  <text class="t-sm" x={end(RUSH_GREEN) + 10} y={BAR.rushY + 14} data-o={at(5.7, 5.8)}>116 {w.s}</text>
+  {rush.map((s, i) => <rect class={SEG[s.step]} x={s.x} y={BAR.rushY} width={s.w} height={BAR.h} data-o={at(5.55 + i * .012, 5.6 + i * .012)} />)}
+</g>
+
+<style is:global>
+  /* PLC drawing only: road surface, lamps (off and lit), pedestrian lamps, the active SFC step, cars */
+  .dwg .plc-road { fill: #0D151B; stroke: none; }
+  .p-pin .dwg .plc-road { fill: #D6D9D3; }
+  .dwg .plc-dash { stroke-dasharray: 14 12; }
+  .dwg .plc-off { fill: #1B242B; stroke: var(--c-mute); stroke-width: 1.25; }
+  .p-pin .dwg .plc-off { fill: #CDD1CA; }
+  .dwg .plc-r { fill: var(--c-live); } .dwg .plc-y { fill: var(--c-amber); } .dwg .plc-g { fill: var(--c-lamp); }
+  .dwg .plc-pr { fill: var(--c-live); } .dwg .plc-pg { fill: var(--c-lamp); }
+  .dwg .plc-hi { fill: var(--c-lamp); fill-opacity: .16; stroke: none; }
+  .dwg .plc-car { fill: #8E9AA3; stroke: none; }
+  .p-pin .dwg .plc-car { fill: #8A928C; }
+  .dwg .plc-pre { fill-opacity: .5; }
+</style>

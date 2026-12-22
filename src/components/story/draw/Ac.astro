@@ -1,0 +1,176 @@
+---
+/*
+  Air-conditioner model, one sheet of 1440 × 820 drawing units (data/story/ac.ts), in two rows.
+  Top: the R&D loop (adjust, lab test, wait), the 405 records splitting into 324 / 81, input selection with a
+  correlation heatmap, and a Random Forest whose trees are averaged into capacity and power.
+  Bottom: the Windows application, and the error on 5 new tests inside the ±1.6% band.
+  An illustration: no test values anywhere, only counts and percentage errors. The heatmap shows only its
+  diagonal (a variable against itself), the app shows no numbers.
+  In the story the parts build by p (data-d / data-o / data-x, scripts/story/engine.ts) and move in scripts/story/ac.ts;
+  in the pinned copy everything is on and carries focus keys (data-k).
+  The 405 records are two paths (training, test); in the story scripts/story/ac.ts rewrites them as they appear and split.
+*/
+import type { Lang } from '../../../site';
+import { AC as COPY } from '../../../i18n/story/ac';
+import { DOTS, CHART, yPct, ERRORS } from '../../../data/story/ac';
+
+interface Props { lang: Lang; mode: 'story' | 'pin' }
+const { lang, mode } = Astro.props;
+const w = COPY[lang].words;
+const story = mode === 'story';
+/** p range as an attribute, only in the story */
+const at = (a: number, b: number) => (story ? `${a} ${b}` : undefined);
+const fmt = (v: number) => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v) + '%';
+
+// the loop
+const boxes: [string, number][] = [[w.adjust, 80], [w.test, 200], [w.wait, 320]];
+// inputs and trees
+const cell = 18, hx = 1040, hy = 110;
+const rows = [0, 1, 2, 3, 4, 5].map((k) => hy + cell / 2 + k * cell);
+const chosen = [0, 2, 3, 5];
+const trees = [1235, 1315, 1395];
+/** half-spread of a tree: children at ±C, leaves at ±L and ±L / 3 */
+const C = 19, L = 28, l = 9;
+/** The lit route through each tree: which child (-1 left, 1 right) and which leaf. */
+const lit: [number, number][] = [[-1, -l], [1, L], [-1, -L]];
+// results
+const { x0, x1, xs } = CHART;
+const ticks = [2, 1, 0, -1, -2];
+const allT = 'result t1 t2 t3 t4 t5';
+/** The records as two paths of round dots (zero-length strokes), at their final places: one node each instead of 405. */
+const dotPath = (test: number) => DOTS.filter((d) => d[4] === test).map(([, , ex, ey]) => `M${ex} ${ey}h0`).join('');
+---
+{story && (
+  <g class="ghost m-only">
+    {boxes.map(([, y]) => <path d={`M60 ${y}H300V${y + 56}H60Z`} />)}
+    <path d="M300 348H370V108H300" />
+    <path d="M480 120H818V302H480Z" />
+    <path d={`M${hx} ${hy}h108v108h-108Z`} />
+    <path d="M50 470H590V780H50ZM50 506H590" />
+    <path d={`M${x0} ${yPct(2)}H${x1}V${yPct(-2)}H${x0}Z`} />
+  </g>
+)}
+
+{/* ---------- the R&D loop ---------- */}
+<g data-k="loop">
+  {boxes.map(([t, y], i) => (
+    <>
+      <path class="ln" d={`M60 ${y}H300V${y + 56}H60Z`} data-d={at(.5 + i * .08, .7 + i * .08)} />
+      <text class="t-sm" x="180" y={y + 34} text-anchor="middle" data-o={at(.62 + i * .08, .72 + i * .08)}>{t}</text>
+    </>
+  ))}
+  <path class="ln w2" d="M180 136V194M180 256V314" data-d={at(.72, .85)} />
+  <path class="ln w2" d="M173 186L180 196L187 186M173 306L180 316L187 306" data-o={at(.8, .86)} />
+  <path class="ln amber w2" d="M300 348H370V250M370 206V108H304" data-d={at(.82, .97)} />
+  <path class="ln amber w2" d="M312 101L302 108L312 115" data-o={at(.92, .97)} />
+  <circle class="ln amber w2" cx="370" cy="228" r="20" data-d={at(.86, .96)} />
+  <path class="ln amber w2" d="M370 228H381" data-o={at(.9, .96)} />
+  <path class="ln amber w2 ac-hand" d="M370 228V213" data-o={at(.9, .96)} />
+  {story && <circle class="f-amber m-only ac-token" cx="180" cy="108" r="7" />}
+</g>
+
+{/* ---------- 405 records, split into 324 / 81 ---------- */}
+<g data-k="data">
+  <text class="t-sm" x="655" y="94" text-anchor="middle" data-o={at(1.08, 1.18)}>{w.records}</text>
+  <g class="ac-dots">
+    <path class="ln ac-dot" d={dotPath(0)} />
+    <path class="ln lamp ac-dot" d={dotPath(1)} />
+  </g>
+  <text class="t-sm" x="649" y="292" text-anchor="middle" data-o={at(1.86, 1.95)}>{w.train}</text>
+  <text class="t-sm t-lamp" x="930" y="252" text-anchor="middle" data-o={at(1.9, 1.98)}>{w.testSet}</text>
+</g>
+
+{/* ---------- inputs: a correlation heatmap, only its diagonal drawn ---------- */}
+<g data-k="inputs">
+  <text class="t-sm" x={hx + 54} y="94" text-anchor="middle" data-o={at(2.1, 2.2)}>{w.heatmap}</text>
+  <path class="ln w2" d={`M${hx} ${hy}h108v108h-108Z`} data-d={at(2.05, 2.25)} />
+  <path class="ln faint w1" d={[1, 2, 3, 4, 5].map((k) => `M${hx + k * cell} ${hy}V${hy + 108}M${hx} ${hy + k * cell}H${hx + 108}`).join('')} data-o={at(2.15, 2.25)} />
+  {[0, 1, 2, 3, 4, 5].map((k) => (
+    <rect class="f-ref" x={hx + k * cell + 2} y={hy + k * cell + 2} width={cell - 4} height={cell - 4} data-o={at(2.25 + k * .03, 2.3 + k * .03)} />
+  ))}
+  {rows.map((y, k) => chosen.includes(k) ? (
+    <path class="ln ref w2" d={`M${hx + 108} ${y}H1190`} data-d={at(2.45, 2.62)} />
+  ) : (
+    <path class="ln faint w2" d={`M${hx + 108} ${y}H1166`} data-d={at(2.45, 2.55)} data-x={at(2.72, 2.85)} />
+  ))}
+  <path class="ln ref w2" d={`M1190 ${rows[0]}V${rows[5]}`} data-d={at(2.6, 2.72)} />
+  <text class="t-sm t-mu" x={hx + 54} y="246" text-anchor="middle" data-o={at(2.3, 2.4)}>{w.inputs}</text>
+</g>
+
+{/* ---------- Random Forest: trees, each lights one route; the average gives capacity and power ---------- */}
+<g data-k="forest">
+  <text class="t-sm" x="1315" y="70" text-anchor="middle" data-o={at(3.1, 3.2)}>{w.trees}</text>
+  <path class="ln ref w2" d={`M1190 ${rows[0]}V92H1395${trees.map((cx) => `M${cx} 92V111`).join('')}`} data-d={at(3.04, 3.22)} />
+  {trees.map((cx, i) => (
+    <>
+      <path class="ln w2" d={`M${cx} 116L${cx - C} 156L${cx - L} 196M${cx - C} 156L${cx - l} 196M${cx} 116L${cx + C} 156L${cx + l} 196M${cx + C} 156L${cx + L} 196`} data-d={at(3.12 + i * .06, 3.32 + i * .06)} />
+      {[[cx, 116], [cx - C, 156], [cx + C, 156], [cx - L, 196], [cx - l, 196], [cx + l, 196], [cx + L, 196]].map(([x, y]) => (
+        <circle class="f-ink" cx={x} cy={y} r="4.5" data-o={at(3.2 + i * .06, 3.3 + i * .06)} />
+      ))}
+      <path class="ln lamp w4" d={`M${cx} 116L${cx + lit[i][0] * C} 156L${cx + lit[i][1]} 196`} data-d={at(3.42 + i * .1, 3.54 + i * .1)} />
+      <path class="ln lamp w2" d={`M${cx + lit[i][1]} 196V214H${cx}V236`} data-d={at(3.54 + i * .1, 3.62 + i * .1)} />
+    </>
+  ))}
+  <path class="ln lamp w2" d="M1235 236H1395M1315 236V252" data-d={at(3.74, 3.82)} />
+  <path class="ln" d="M1257 252H1373V284H1257Z" data-d={at(3.76, 3.86)} />
+  <text class="t-sm" x="1315" y="274" text-anchor="middle" data-o={at(3.8, 3.88)}>{w.average}</text>
+  <path class="ln lamp w2" d="M1315 284V300M1257 314V300H1373V314" data-d={at(3.86, 3.95)} />
+  <text class="t-sm t-lamp" x="1257" y="338" text-anchor="middle" data-o={at(3.9, 3.97)}>{w.capacity}</text>
+  <text class="t-sm t-lamp" x="1373" y="338" text-anchor="middle" data-o={at(3.9, 3.97)}>{w.power}</text>
+</g>
+
+{/* ---------- the Windows application: inputs in, capacity and power out; no numbers shown ---------- */}
+<g data-k="app">
+  <path class="ln" d="M50 470H590V780H50Z" data-d={at(4.05, 4.28)} />
+  <path class="ln w2" d="M50 506H590" data-d={at(4.18, 4.28)} />
+  <path class="ln w2" d="M518 488H532M574 482L586 494M586 482L574 494" data-o={at(4.24, 4.3)} />
+  <rect class="ln w2" x="546" y="482" width="12" height="12" data-o={at(4.24, 4.3)} />
+  {[548, 592, 636, 680].map((y, i) => (
+    <>
+      <path class="ln mute w4" d={`M82 ${y}H136`} data-o={at(4.26 + i * .03, 4.32 + i * .03)} />
+      <rect class="ln w2" x="160" y={y - 14} width="160" height="28" data-d={at(4.26 + i * .03, 4.38 + i * .03)} />
+    </>
+  ))}
+  <rect class="f-ref ac-press" x="160" y="716" width="160" height="36" data-o={at(4.5, 4.54)} />
+  <rect class="ln w2" x="160" y="716" width="160" height="36" data-d={at(4.36, 4.44)} />
+  <text class="t-sm" x="240" y="740" text-anchor="middle" data-o={at(4.4, 4.46)}>{w.predict}</text>
+  <text class="t-sm t-lamp" x="360" y="558" data-o={at(4.32, 4.4)}>{w.capacity}</text>
+  <text class="t-sm t-lamp" x="360" y="648" data-o={at(4.32, 4.4)}>{w.power}</text>
+  <rect class="ln w2" x="360" y="570" width="200" height="36" data-d={at(4.32, 4.42)} />
+  <rect class="ln w2" x="360" y="660" width="200" height="36" data-d={at(4.32, 4.42)} />
+  <path class="ln lamp w4" d="M378 588H418M430 588H460M472 588H488M378 678H410M422 678H458M470 678H484" data-o={at(4.6, 4.7)} />
+</g>
+
+{/* ---------- error on 5 new tests, percent only ---------- */}
+<g data-k={allT}>
+  <rect class="ac-band" x={x0} y={yPct(1.6)} width={x1 - x0} height={yPct(-1.6) - yPct(1.6)} data-o={at(5.15, 5.3)} />
+  {ticks.map((v) => (
+    <>
+      <path class:list={['ln', v === 0 ? 'mute w2' : 'faint w1']} d={`M${x0} ${yPct(v)}H${x1}`} data-d={at(5.04, 5.2)} />
+      <text class="t-sm t-mu" x={x0 - 12} y={yPct(v) + 6} text-anchor="end" data-o={at(5.1, 5.2)}>{fmt(v)}</text>
+    </>
+  ))}
+  <text class="t-sm" x={x1 + 8} y={yPct(1.6) + 6} data-o={at(5.22, 5.3)}>+1.6%</text>
+  <text class="t-sm" x={x1 + 8} y={yPct(-1.6) + 6} data-o={at(5.22, 5.3)}>−1.6%</text>
+  <circle class="f-ink" cx="820" cy="480" r="7" data-o={at(5.1, 5.18)} />
+  <text class="t-sm" x="834" y="486" data-o={at(5.1, 5.18)}>{w.capLegend}</text>
+  <circle class="ln w2 f-bg" cx="960" cy="480" r="7" data-o={at(5.1, 5.18)} />
+  <text class="t-sm" x="974" y="486" data-o={at(5.1, 5.18)}>{w.powLegend}</text>
+  <text class="t-sm t-mu" x="1090" y="806" text-anchor="middle" data-o={at(5.15, 5.22)}>{w.testNo}</text>
+</g>
+{ERRORS.map(([cap, pow], i) => (
+  <g data-k={`result t${i + 1}`}>
+    <path class="ln w2" d={`M${xs[i] - 12} ${CHART.zero}V${yPct(cap)}`} data-d={at(5.3 + i * .08, 5.42 + i * .08)} />
+    <path class="ln w2" d={`M${xs[i] + 12} ${CHART.zero}V${yPct(pow)}`} data-d={at(5.34 + i * .08, 5.46 + i * .08)} />
+    <circle class="f-ink" cx={xs[i] - 12} cy={yPct(cap)} r="7" data-o={at(5.42 + i * .08, 5.47 + i * .08)} />
+    <circle class="ln w2 f-bg" cx={xs[i] + 12} cy={yPct(pow)} r="7" data-o={at(5.46 + i * .08, 5.51 + i * .08)} />
+    <text class="t-sm" x={xs[i]} y="772" text-anchor="middle" data-o={at(5.15, 5.22)}>{i + 1}</text>
+  </g>
+))}
+
+<style>
+  .ac-band { fill: var(--c-ref); fill-opacity: .16; stroke: none; }
+  :global(.p-pin) .ac-band { fill-opacity: .14; }
+  .ac-press { fill-opacity: .35; }
+  :global(.dwg) .ac-dot { stroke-width: 7.2; }
+</style>

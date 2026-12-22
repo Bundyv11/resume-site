@@ -14,7 +14,7 @@
 :lang(th) .cap p { line-height: 1.65; }
 
 /* Schematic */
-.s2 .circuit text { font-family: var(--body); font-size: 17px; fill: var(--text); }
+.s2 .circuit text { font-family: var(--body); font-size: 17px; fill: var(--text); text-rendering: geometricPrecision; }
 .s2 .circuit .v { font-weight: 500; font-variant-numeric: tabular-nums; }
 .s2 .circuit text.hv { fill: var(--hv); } .s2 .circuit text.ref { fill: var(--ref); } .s2 .circuit text.lamp { fill: var(--lamp); }
 .s2 .w { fill: none; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }

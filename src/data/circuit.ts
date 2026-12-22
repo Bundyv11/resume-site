@@ -79,3 +79,17 @@ export const CAM = {
 export const LAMP = { x: 1090, y: 480 };
 /** Whole circuit, for the static drawing. */
 export const STATIC_VIEWBOX = '40 60 1130 500';
+
+/*
+  The pinned copy beside the write-up (components/story/CircuitPin.astro): which focus keys light each wire, part and label,
+  and which way current runs along each wire (1 with the path, -1 against it, 0 none drawn).
+  Keys: pack, fuse, bus (the 80 V line), r1, zd, ref, c1, q1, out (4.9 V), c2, r2, lamp, gnd.
+*/
+export const WIRE_KEYS: [keys: string, flow: number][] = [
+  ['pack fuse bus', 1], ['fuse bus', 1], ['bus q1', 1], ['gnd', 0], ['pack gnd', 0],
+  ['bus r1', 1], ['r1 zd ref', 1], ['zd ref', 1], ['zd gnd', 1],
+  ['c1 ref', 0], ['c1 gnd', 0], ['q1 ref', 0],
+  ['q1 out', 1], ['c2 out', 0], ['c2 gnd', 0], ['r2 out', 1], ['r2 lamp', 1], ['lamp gnd', 0],
+];
+export const PART_KEYS = ['pack', 'fuse', 'r1', 'zd', 'c1', 'q1', 'c2', 'r2', 'lamp'];
+export const LABEL_KEYS = ['pack', 'pack bus', 'fuse', 'r1', 'r1', 'zd', 'zd ref', 'c1', 'q1', 'q1', 'c2', 'lamp', 'lamp r2', 'r2', 'out q1'];

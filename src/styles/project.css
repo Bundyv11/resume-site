@@ -1,8 +1,8 @@
 /* Project pages: title, the drawing, the write-up, then the way to the next project. */
 .p-head { padding-bottom: clamp(2rem, 6vh, 3.5rem); }
 .p-head h1 { font-size: clamp(2.75rem, 7vw, 5.5rem); max-width: 18ch; }
-:lang(th) .p-head h1 { font-size: clamp(2.25rem, 5.5vw, 4.25rem); }
-.p-lead { margin-top: 1.25rem; max-width: 40rem; font-size: 1.3125rem; line-height: 1.45; }
+:lang(th) .p-head h1 { font-size: clamp(1.875rem, 5.5vw, 4.25rem); }
+.p-lead { margin-top: 1.25rem; max-width: 40rem; font-size: 1.3125rem; line-height: 1.45; text-wrap: pretty; }
 :lang(th) .p-lead { line-height: 1.7; }
 .p-ctx { margin-top: .75rem; max-width: 40rem; font-size: .9375rem; color: var(--muted); }
 .p-body > .p-ctx { margin: 0 0 1.5rem; }

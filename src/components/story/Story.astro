@@ -1,0 +1,55 @@
+---
+/*
+  A project's scroll story, built like the charge-lamp circuit (components/circuit/CircuitStory.astro):
+  the title on paper, the paper opens into the dark, the drawing builds one caption at a time while the page scrolls,
+  then a light floods out of one point of the drawing and the result is left on paper.
+  Static (no JavaScript or reduced motion): the finished drawing, then the captions in order.
+  With motion: a sticky stage run by scripts/story/engine.ts. The drawing goes in the default slot (SVG content),
+  an optional live readout beside the captions in the `aside` slot.
+*/
+import type { Lang } from '../../site';
+import type { StoryMeta } from '../../data/story/types';
+import '../../styles/story.css';
+
+interface Props {
+  kind: string; lang: Lang; title: string; lead: string;
+  caps: [string, string][]; outro: [string, string]; label: string;
+  meta: StoryMeta;
+}
+const { kind, title, lead, caps, outro, label, meta } = Astro.props;
+const steps = caps.length + 1;
+const aside = Astro.slots.has('aside');
+---
+<div class="story" id="story" style={`--units: ${steps}; --unit: 112.5svh`}>
+  <div class="stage" id="stage">
+    <section
+      class="scene st st-full" aria-labelledby={`${kind}-title`}
+      data-story={kind} data-steps={steps} data-cam={JSON.stringify(meta.cam)}
+      data-flood={meta.flood.join(' ')} data-flood-color={meta.floodColor} data-asp={meta.asp ?? 2.54}
+    >
+      <div class="dark m-only"></div>
+      <div class="p-title">
+        <h1 id={`${kind}-title`}>{title}</h1>
+        <p>{lead}</p>
+      </div>
+      <div class="c-fig">
+        <svg class="dwg st-svg" viewBox={meta.view} role="img" aria-label={label}>
+          <slot />
+        </svg>
+      </div>
+      <div class:list={['read', { 'has-aside': aside }]}>
+        <div class="caps">
+          {caps.map((cap, i) => (
+            <div class="cap" data-p={i}>
+              <h2 id={`${kind}-c${i}`}>{cap[0]}</h2>
+              <p>{cap[1]}</p>
+            </div>
+          ))}
+        </div>
+        {aside && <div class="st-aside m-only"><slot name="aside" /></div>}
+      </div>
+      <div class="flood m-only"></div>
+      <div class="outro m-only" aria-hidden="true"><p class="outro-h">{outro[0]}</p><p>{outro[1]}</p></div>
+    </section>
+  </div>
+</div>

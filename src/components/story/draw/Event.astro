@@ -1,0 +1,142 @@
+---
+/*
+  Event power, one sheet of 1640 × 700 drawing units:
+  left, a campus event: the club's field board with two circuits, festoon lights over the stalls and stage lights on a truss;
+  right, the 14 km route up Doi Suthep: stations along the road, the last at Phra That Doi Suthep on the summit.
+  An illustration, not an actual layout. In the story the parts build and light by p (data-d / data-o, scripts/story/engine.ts);
+  in the pinned copy everything is on and carries focus keys (data-k).
+*/
+import type { Lang } from '../../../site';
+import { EVENT as COPY } from '../../../i18n/story/event';
+
+interface Props { lang: Lang; mode: 'story' | 'pin' }
+const { lang, mode } = Astro.props;
+const w = COPY[lang].words;
+const story = mode === 'story';
+/** p range as an attribute, only in the story */
+const at = (a: number, b: number) => (story ? `${a} ${b}` : undefined);
+
+// campus
+const stalls = [60, 140, 220, 300];
+const bulbs = [80, 120, 160, 200, 240, 280, 320];
+const pars = [580, 630, 680, 730];
+const zig = Array.from({ length: 17 }, (_, i) => `${540 + i * 13.75} ${i % 2 ? 330 : 352}`).join('L');
+// route: a straight road from the foot (860, 620) to the summit (1470, 170)
+const road = (x: number) => 620 - (450 / 610) * (x - 860);
+const stations = Array.from({ length: 8 }, (_, i) => 905 + i * 72);
+const km = (k: number) => 860 + (k * 610) / 14;
+---
+{story && (
+  <defs>
+    <radialGradient id="ev-glow"><stop offset="0" stop-color="#FFC56B" stop-opacity=".9" /><stop offset=".4" stop-color="#FFC56B" stop-opacity=".3" /><stop offset="1" stop-color="#FFC56B" stop-opacity="0" /></radialGradient>
+  </defs>
+)}
+
+{story && (
+  <g class="ghost m-only">
+    {stalls.map((x) => <path d={`M${x} 500H${x + 70}V600H${x}ZM${x - 6} 500H${x + 76}L${x + 66} 478H${x + 4}Z`} />)}
+    <path d="M400 460H460V600H400Z" />
+    <path d="M540 600V330M760 600V330M540 330H760M540 352H760M540 560H760V600H540Z" />
+    <path d="M860 620L1470 170H1600" />
+    <path d="M1476 146H1564V170H1476ZM1488 126H1552V146H1488ZM1496 126C1496 82 1544 82 1544 126M1508 94L1520 30L1532 94" />
+  </g>
+)}
+
+{/* ground */}
+<path class="ln faint w2" d="M30 600H790" data-d={at(.45, .7)} data-k="campus stalls board stage" />
+
+{/* stalls */}
+{stalls.map((x, i) => (
+  <g data-k="campus stalls">
+    <path class="ln" d={`M${x} 500H${x + 70}V600H${x}Z`} data-d={at(.55 + i * .05, .8 + i * .05)} />
+    <path class="ln" d={`M${x - 6} 500H${x + 76}L${x + 66} 478H${x + 4}Z`} data-d={at(.6 + i * .05, .85 + i * .05)} />
+  </g>
+))}
+
+{/* the club's field board: two breakers, red when closed */}
+<g data-k="campus board">
+  <path class="ln" d="M400 460H460V600H400Z" data-d={at(.5, .75)} />
+  <rect class="ln w2" x="418" y="474" width="24" height="16" data-d={at(.7, .8)} />
+  <rect class="ln w2" x="418" y="519" width="24" height="16" data-d={at(.72, .82)} />
+  <rect class="f-live" x="418" y="474" width="24" height="16" data-o={at(1.02, 1.08)} />
+  <rect class="f-live" x="418" y="519" width="24" height="16" data-o={at(2.02, 2.08)} />
+</g>
+
+{/* stage: truss, deck */}
+<g data-k="campus stage">
+  <path class="ln" d="M540 600V330M760 600V330M540 330H760M540 352H760" data-d={at(.6, .95)} />
+  <path class="ln w1" d={`M${zig}`} data-d={at(.8, .98)} />
+  <path class="ln" d="M540 560H760V600H540Z" data-d={at(.7, .9)} />
+</g>
+
+{/* circuit 1: board to the festoon line over the stalls */}
+<g data-k="campus f1">
+  <path class="ln hv w4" d="M400 482H380V380H60" data-d={at(1.05, 1.35)} />
+  {bulbs.map((x, i) => (
+    <>
+      <path class="ln w1" d={`M${x} 380V392`} data-o={at(1.2, 1.3)} />
+      {story && <circle class="glow" cx={x} cy="402" r="34" fill="url(#ev-glow)" data-o={at(1.38 + i * .06, 1.46 + i * .06)} />}
+      <circle class="f-bulb" cx={x} cy="402" r="9" data-o={at(1.38 + i * .06, 1.44 + i * .06)} />
+      <circle class="ln w2" cx={x} cy="402" r="9" data-o={at(1.2, 1.3)} />
+    </>
+  ))}
+</g>
+<path class="flow" d="M400 482H380V380H60" data-k="campus f1" />
+
+{/* circuit 2: board to the stage lights under the truss */}
+<g data-k="campus f2 stage">
+  <path class="ln hv w4" d="M460 527H500V364H740" data-d={at(2.05, 2.35)} />
+  {pars.map((x, i) => (
+    <>
+      <path class="beam" d={`M${x - 6} 386L${x - 34} 560H${x + 34}L${x + 6} 386Z`} data-o={at(2.4 + i * .07, 2.5 + i * .07)} />
+      {story && <circle class="glow" cx={x} cy="378" r="40" fill="url(#ev-glow)" data-o={at(2.4 + i * .07, 2.48 + i * .07)} />}
+      <rect class="f-ink" x={x - 8} y="366" width="16" height="20" data-o={at(2.3, 2.38)} />
+    </>
+  ))}
+</g>
+<path class="flow" d="M460 527H500V364H740" data-k="campus f2 stage" />
+
+{/* campus labels */}
+<text class="t-sm" x="200" y="364" text-anchor="middle" data-o={at(1.3, 1.4)} data-k="campus f1">{w.festoon}</text>
+<text class="t-sm" x="200" y="634" text-anchor="middle" data-o={at(.8, .9)} data-k="campus stalls">{w.stalls}</text>
+<text class="t-sm" x="430" y="634" text-anchor="middle" data-o={at(.75, .85)} data-k="campus board">{w.board}</text>
+<text class="t-sm" x="650" y="634" text-anchor="middle" data-o={at(.9, 1)} data-k="campus stage">{w.stage}</text>
+<text class="t-sm" x="650" y="314" text-anchor="middle" data-o={at(2.35, 2.45)} data-k="campus f2 stage">{w.stageLights}</text>
+
+{/* the route: road, scale, stations */}
+<g data-k="route">
+  <path class="ln gnd w4" d="M860 620L1470 170H1610" data-d={at(4.05, 4.4)} />
+  <path class="ln faint w2" d={`M860 662H1470`} data-d={at(4.1, 4.3)} />
+  {Array.from({ length: 8 }, (_, k) => <path class="ln faint w2" d={`M${km(k * 2)} 654V670`} data-o={at(4.2, 4.3)} />)}
+  <text class="t-sm t-mu" x="860" y="696" text-anchor="middle" data-o={at(4.25, 4.35)}>0</text>
+  <text class="t-sm t-mu" x="1470" y="696" text-anchor="middle" data-o={at(4.25, 4.35)}>{w.km}</text>
+</g>
+{stations.map((x, i) => {
+  const y = road(x);
+  return (
+    <g data-k="route stations">
+      <path class="ln w2" d={`M${x} ${y}V${y - 66}`} data-d={at(4.3 + i * .06, 4.36 + i * .06)} />
+      <rect class="ln w2 f-bg" x={x - 8} y={y - 44} width="16" height="20" data-o={at(4.32 + i * .06, 4.38 + i * .06)} />
+      {story && <circle class="glow" cx={x} cy={y - 78} r="40" fill="url(#ev-glow)" data-o={at(4.42 + i * .06, 4.5 + i * .06)} />}
+      <circle class="f-bulb" cx={x} cy={y - 78} r="11" data-o={at(4.42 + i * .06, 4.48 + i * .06)} />
+      <circle class="ln w2" cx={x} cy={y - 78} r="11" data-o={at(4.34 + i * .06, 4.4 + i * .06)} />
+      <path class="ln w1" d={`M${x - 7.5} ${y - 85.5}L${x + 7.5} ${y - 70.5}M${x + 7.5} ${y - 85.5}L${x - 7.5} ${y - 70.5}`} data-o={at(4.34 + i * .06, 4.4 + i * .06)} />
+    </g>
+  );
+})}
+
+{/* the summit: Phra That Doi Suthep and the last station */}
+<g data-k="route summit">
+  <path class="ln" d="M1476 146H1564V170H1476ZM1488 126H1552V146H1488Z" data-d={at(5.1, 5.3)} />
+  <path class="ln" d="M1496 126C1496 82 1544 82 1544 126" data-d={at(5.2, 5.35)} />
+  <path class="ln" d="M1508 94L1520 30L1532 94" data-d={at(5.25, 5.4)} />
+  <text class="t-sm" x="1460" y="60" text-anchor="end" data-o={at(5.3, 5.4)}>{w.summit}</text>
+</g>
+<g data-k="route summit stations">
+  <path class="ln w2" d="M1592 170V104" data-d={at(5.35, 5.42)} />
+  <rect class="ln w2 f-bg" x="1584" y="126" width="16" height="20" data-o={at(5.38, 5.42)} />
+  {story && <circle class="glow" cx="1592" cy="92" r="48" fill="url(#ev-glow)" data-o={at(5.45, 5.55)} />}
+  <circle class="f-bulb" cx="1592" cy="92" r="11" data-o={at(5.45, 5.5)} />
+  <circle class="ln w2" cx="1592" cy="92" r="11" data-o={at(5.38, 5.42)} />
+  <path class="ln w1" d="M1584.5 84.5L1599.5 99.5M1599.5 84.5L1584.5 99.5" data-o={at(5.38, 5.42)} />
+</g>

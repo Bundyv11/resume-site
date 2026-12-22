@@ -112,6 +112,7 @@ h1, h2, h3 {
 .prose ul, .prose ol { padding-left: 1.25rem; }
 .prose li + li { margin-top: .35rem; }
 .prose strong { font-weight: 600; }
+.prose :is(p, li, td) { text-wrap: pretty; }
 
 table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
 th, td { text-align: left; vertical-align: top; padding: .5rem 1rem .5rem 0; border-bottom: 1px solid var(--rule); }

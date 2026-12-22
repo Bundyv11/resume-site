@@ -1,0 +1,39 @@
+---
+/*
+  One project's story, by its name in the front matter: `part="story"` for the scroll story at the top of the page,
+  `part="pin"` for the same drawing pinned beside the write-up. The charge-lamp circuit keeps its own story
+  (components/circuit/CircuitStory.astro) and pins the full schematic.
+*/
+import type { Lang } from '../../site';
+import Story from './Story.astro';
+import Pin from './Pin.astro';
+import CircuitPin from './CircuitPin.astro';
+import Event from './draw/Event.astro';
+import Plc from './draw/Plc.astro';
+import Avr from './draw/Avr.astro';
+import Ac from './draw/Ac.astro';
+import { META, type StoryKind } from '../../data/story';
+import { COPY } from '../../i18n/story';
+import { FIG } from '../../i18n/figures';
+import { STATIC_VIEWBOX } from '../../data/circuit';
+
+interface Props { kind: StoryKind | 'circuit'; lang: Lang; part: 'story' | 'pin'; title?: string; lead?: string }
+const { kind, lang, part, title = '', lead = '' } = Astro.props;
+const DRAW = { event: Event, plc: Plc, avr: Avr, ac: Ac };
+const Draw = kind === 'circuit' ? null : DRAW[kind];
+const meta = kind === 'circuit' ? null : META[kind];
+const c = kind === 'circuit' ? null : COPY[kind][lang];
+---
+{kind === 'circuit' ? (
+  <Pin view={STATIC_VIEWBOX} caption={FIG[lang].circuit.caption} text={24} zoom={[0.5, 0.4]} asp={1.6}>
+    <CircuitPin lang={lang} />
+  </Pin>
+) : part === 'story' ? (
+  <Story kind={kind} lang={lang} title={title} lead={lead} caps={c!.caps} outro={c!.outro} label={c!.label} meta={meta!}>
+    {Draw && <Draw lang={lang} mode="story" />}
+  </Story>
+) : (
+  <Pin view={meta!.view} caption={c!.caption} text={meta!.pinText} zoom={meta!.pinZoom} asp={meta!.pinAsp}>
+    {Draw && <Draw lang={lang} mode="pin" />}
+  </Pin>
+)}

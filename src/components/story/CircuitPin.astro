@@ -1,0 +1,26 @@
+---
+/*
+  The charge-lamp circuit pinned beside its write-up: the whole schematic on paper, at the full pack voltage.
+  Wires, parts and labels carry focus keys (data/circuit.ts), so the part being read lights up (scripts/story/pin.ts),
+  with current running along the lit wires.
+*/
+import type { Lang } from '../../site';
+import { CIRCUIT } from '../../i18n/circuit';
+import { WIRES, PARTS, LABELS, WIRE_KEYS, PART_KEYS, LABEL_KEYS, solve, valueText } from '../../data/circuit';
+
+interface Props { lang: Lang }
+const c = CIRCUIT[Astro.props.lang];
+const s = solve(88);
+const net = (n: string) => (n === 'led' ? 'lamp' : n);
+const labelText = (l: (typeof LABELS)[number][0]) => ('key' in l ? c[l.key] : 'text' in l ? l.text : valueText(l.value, s));
+const tone = (t?: string) => (t ? `t-${t === 'lamp' ? 'lamp' : t}` : '');
+---
+<circle class="f-bulb lamp-halo" cx="1090" cy="480" r="56" data-k="lamp out" />
+{WIRES.map((w, i) => <path d={w[0]} class={`ln ${net(w[1])}`} data-k={WIRE_KEYS[i][0]} />)}
+{WIRES.map((w, i) => WIRE_KEYS[i][1] !== 0 && (
+  <path d={w[0]} class={`flow${WIRE_KEYS[i][1] < 0 ? ' back' : ''}`} data-k={WIRE_KEYS[i][0]} />
+))}
+{PARTS.map((p, i) => <g class="ln" data-k={PART_KEYS[i]}>{p[0].map((d) => <path d={d} />)}</g>)}
+{LABELS.map((l, i) => (
+  <text x={l[1]} y={l[2]} text-anchor={l[3]} class={tone(l[5])} data-k={LABEL_KEYS[i]}>{labelText(l[0])}</text>
+))}

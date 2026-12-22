@@ -1,0 +1,14 @@
+---
+/*
+  A drawing pinned beside the write-up: to the right on wide screens, a strip under the header on narrow ones.
+  It follows the reading (scripts/story/pin.ts). It repeats the story's drawing, so screen readers skip it.
+*/
+interface Props { view: string; caption?: string; zoom?: [number, number]; text?: number; asp?: number }
+const { view, caption, zoom = [0.55, 0.42], text = 22, asp = 4 / 3 } = Astro.props;
+---
+<aside class="p-pin" data-zoom={zoom.join(' ')} aria-hidden="true">
+  <svg class="dwg" viewBox={view} style={`--pin-t: ${text}px; --pin-asp: ${asp}`}>
+    <slot />
+  </svg>
+  {caption && <p class="p-pin-cap">{caption}</p>}
+</aside>

@@ -5,11 +5,11 @@ import { projectsOf } from '../../lib';
 import { UI } from '../../i18n/ui';
 
 export async function getStaticPaths() {
-  return (await projectsOf('en')).map((p) => ({ params: { slug: p.slug }, props: { title: p.data.title, summary: p.data.summary, circuit: p.data.figures[0] === 'circuit' } }));
+  return (await projectsOf('en')).map((p) => ({ params: { slug: p.slug }, props: { title: p.data.title, summary: p.data.summary, story: !!p.data.story } }));
 }
 const { slug } = Astro.params;
-const { title, summary, circuit } = Astro.props;
+const { title, summary, story } = Astro.props;
 ---
-<Base lang="en" title={`${title}, ${UI.en.name}`} description={summary} path={`/projects/${slug}/`} motion skipTo={circuit ? "#write-up" : "#main"}>
+<Base lang="en" title={`${title}, ${UI.en.name}`} description={summary} path={`/projects/${slug}/`} motion skipTo={story ? "#write-up" : "#main"}>
   <ProjectPage lang="en" slug={slug} />
 </Base>
