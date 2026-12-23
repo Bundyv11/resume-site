@@ -12,7 +12,10 @@ export interface TlEntry extends Entry { fig?: FigKind; project?: string }
 export interface TlGroup { id: string; title: string; entries: TlEntry[] }
 
 interface Copy {
-  role: string;
+  /** the lines under the name: job title, its field, "at", the company */
+  hero: { title: string; field: string; at: string; org: string };
+  email: string;
+  resume: string;
   printResume: string;
   experienceLabel: string;
   groups: { side: string };
@@ -25,8 +28,10 @@ interface Copy {
 
 const COPY: Record<Lang, Copy> = {
   en: {
-    role: 'Electrical Transmission & Distribution (ETD) Engineer at National Power Supply (NPS), Double A Power.',
-    printResume: 'Resume (print or PDF)',
+    hero: { title: 'ETD Engineer', field: '(Electrical Transmission & Distribution)', at: 'at', org: 'National Power Supply (NPS), Double A Power' },
+    email: 'Email',
+    resume: 'Resume',
+    printResume: 'Print or save as PDF',
     experienceLabel: 'Experience',
     groups: { side: 'Side projects' },
     coursework: {
@@ -63,8 +68,10 @@ const COPY: Record<Lang, Copy> = {
     contactText: '',
   },
   th: {
-    role: 'วิศวกรระบบส่งและจำหน่ายไฟฟ้า (Electrical Transmission & Distribution, ETD) ที่ National Power Supply (NPS), Double A Power',
-    printResume: 'เรซูเม่ (พิมพ์หรือบันทึกเป็น PDF)',
+    hero: { title: 'ETD Engineer', field: '(Electrical Transmission & Distribution)', at: 'ที่', org: 'National Power Supply (NPS), Double A Power' },
+    email: 'อีเมล',
+    resume: 'เรซูเม่',
+    printResume: 'พิมพ์หรือบันทึกเป็น PDF',
     experienceLabel: 'ประสบการณ์',
     groups: { side: 'โปรเจกต์ส่วนตัว' },
     coursework: {

@@ -26,7 +26,7 @@
 .p-nav { padding-top: 0; padding-bottom: 1rem; }
 .p-nav ul { list-style: none; padding: 1.5rem 0 0; border-top: 1px solid var(--rule); display: flex; flex-wrap: wrap; gap: 1rem 3rem; }
 .p-nav a { display: inline-flex; flex-direction: column; min-height: 2.75rem; justify-content: center; font-weight: 500; font-size: 1.1875rem; }
-.p-nav span { font-weight: 400; font-size: .875rem; color: var(--muted); }
+.p-nav .p-nav-l { font-weight: 400; font-size: .875rem; color: var(--muted); }
 .p-nav .p-all { margin-left: auto; align-self: end; }
 
 /* the charge-lamp page runs the whole circuit story */

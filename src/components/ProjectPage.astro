@@ -92,8 +92,8 @@ const sections = d.inline ? (entry.rendered?.html ?? '').split(/(?=<h2[\s>])/).f
 
   <nav class="page p-nav" aria-label={t.projects}>
     <ul>
-      {prev && <li class="p-prev"><a href={href(lang, `/projects/${prev.slug}/`)}><span>{t.prevProject}</span>{prev.data.breaker}</a></li>}
-      {next && <li class="p-next"><a href={href(lang, `/projects/${next.slug}/`)}><span>{t.nextProject}</span>{next.data.breaker}</a></li>}
+      {prev && <li class="p-prev"><a href={href(lang, `/projects/${prev.slug}/`)}><span class="p-nav-l">{t.prevProject}</span>{prev.data.breaker}</a></li>}
+      {next && <li class="p-next"><a href={href(lang, `/projects/${next.slug}/`)}><span class="p-nav-l">{t.nextProject}</span>{next.data.breaker}</a></li>}
       <li class="p-all"><a href={href(lang, '/') + '#experience'}>{t.back}</a></li>
     </ul>
   </nav>

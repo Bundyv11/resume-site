@@ -84,7 +84,11 @@ function phrases(run: string, lead = false): string[] {
   return out;
 }
 
+/** Names that never break inside: a line may end after "(NPS)," but not in "Double A / Power". */
+const KEEP = ['National Power Supply', 'Double A Power'];
+
 function text(t: string): string {
+  for (const k of KEEP) t = t.split(k).join(k.replace(/ /g, '\u00a0'));
   t = t.replace(/&#8203;|&#x200b;/gi, '\u200b').replace(UNIT, '$1\u00a0$2').replace(/(\S) ๆ/g, '$1\u00a0ๆ');
   // a range of numbers stays on one line (20–40); a spaced dash ends a line, never starts one (May – Oct)
   t = t.replace(/(\d)([–-])(?=\d)/g, '$1\u2060$2\u2060').replace(/ ([–—]) /g, '\u00a0$1 ');
@@ -92,12 +96,17 @@ function text(t: string): string {
   t = t.replace(/(\d) (?=[\u0E00-\u0E7F])/g, '$1\u00a0');
   if (!THAI.test(t)) return t;
   // a run is anything between spaces (an entity like &amp; stays whole); wrap the runs that hold Thai
-  return t.replace(/([^\s\u200b]+(?:\u00a0ๆ)?)( (?=[A-Za-z]))?/g, (_, run: string, sp?: string) => {
+  const out = t.replace(/([^\s\u200b]+(?:\u00a0ๆ)?)( (?=[A-Za-z]))?/g, (_, run: string, sp?: string) => {
     if (!THAI.test(run) || run.length < 2) return run + (sp ?? '');
     const parts = width(run) > 16 && !run.includes('&') ? phrases(run, !!sp) : [run];
     const lead = !!sp && parts.length > 1 && width(parts[parts.length - 1]) < 4;
     return parts.map((p) => `<span class="nw">${p}</span>`).join('\u200b') + (sp ? (lead ? '\u00a0' : ' ') : '');
   });
+  // in a flex box (a header link, a button) every span would be an item of its own and the spaces between them
+  // would be dropped: text that became several pieces is held in one span
+  const [, before, core, after] = /^(\s*)([\s\S]*?)(\s*)$/.exec(out)!;
+  if (!core.includes('<span') || /^<span class="nw">[^<]*<\/span>$/.test(core)) return out;
+  return `${before}<span class="tw">${core}</span>${after}`;
 }
 
 export function rewrite(html: string): string {
