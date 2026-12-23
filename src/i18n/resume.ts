@@ -25,12 +25,12 @@ export const RESUME: Record<Lang, ResumeCopy> = {
   en: {
     title: 'Resume, Chaiwat Khongmueng',
     description: 'One-page resume of Chaiwat Khongmueng, electrical engineer.',
-    headline: 'Electrical Transmission & Distribution (ETD) Engineer at National Power Supply (NPS), Double A Power.',
+    headline: 'ETD Engineer at National Power Supply Public Company Limited (Double A Power).',
     sections: { work: 'Work experience', coop: 'Co-op', activities: 'Projects and activities', education: 'Education', skills: 'Skills', training: 'Training', languages: 'Languages', contact: 'Contact' },
     work: [
       {
         role: 'Electrical Transmission & Distribution (ETD) Engineer',
-        org: 'National Power Supply (NPS), Double A Power',
+        org: 'National Power Supply Public Company Limited (Double A Power)',
         when: 'Jun 2026 – present',
         items: [
           { text: 'Plan maintenance for LV and HV systems across two distribution areas and eight substations.' },
@@ -106,12 +106,12 @@ export const RESUME: Record<Lang, ResumeCopy> = {
   th: {
     title: 'เรซูเม่ ชัยวัฒน์ คงเมือง',
     description: 'เรซูเม่หนึ่งหน้าของชัยวัฒน์ คงเมือง วิศวกรไฟฟ้า',
-    headline: 'วิศวกรระบบส่งและจำหน่ายไฟฟ้า (ETD) ที่ National Power Supply (NPS), Double A Power',
+    headline: 'วิศวกรระบบส่งและจำหน่ายไฟฟ้า (ETD) ที่บริษัท เนชั่นแนล เพาเวอร์ ซัพพลาย จำกัด (มหาชน) หรือ Double A Power',
     sections: { work: 'ประสบการณ์\u200bทำงาน', coop: 'ประสบการณ์\u200bฝึกงาน (สหกิจศึกษา)', activities: 'โปรเจกต์\u200bและกิจกรรม', education: 'การศึกษา', skills: 'ทักษะ', training: 'การอบรม', languages: 'ภาษา', contact: 'ติดต่อ' },
     work: [
       {
         role: 'วิศวกรระบบส่งและจำหน่ายไฟฟ้า (ETD)',
-        org: 'National Power Supply (NPS), Double A Power',
+        org: 'บริษัท เนชั่นแนล เพาเวอร์ ซัพพลาย จำกัด (มหาชน) หรือ Double A Power',
         when: 'มิ.ย. 2026 – ปัจจุบัน',
         items: [
           { text: 'วางแผนบำรุงรักษาระบบแรงต่ำและแรงสูงใน 2 พื้นที่จำหน่ายและ 8 สถานีไฟฟ้า' },

@@ -18,7 +18,7 @@ export const UI = {
     footer: '© 2026 Chaiwat Khongmueng',
     homeTitle: 'Chaiwat Khongmueng, electrical engineer',
     homeDescription:
-      'Chaiwat Khongmueng, Electrical Transmission & Distribution (ETD) Engineer at National Power Supply (NPS), Double A Power. Power, electronics and software projects.',
+      'Chaiwat Khongmueng, Electrical Transmission & Distribution (ETD) Engineer at National Power Supply Public Company Limited (Double A Power). Power, electronics and software projects.',
   },
   th: {
     name: 'ชัยวัฒน์ คงเมือง',
@@ -37,6 +37,6 @@ export const UI = {
     footer: '© 2026 ชัยวัฒน์ คงเมือง',
     homeTitle: 'ชัยวัฒน์ คงเมือง วิศวกรไฟฟ้า',
     homeDescription:
-      'ชัยวัฒน์ คงเมือง วิศวกรระบบส่งและจำหน่ายไฟฟ้า (ETD) ที่ National Power Supply (NPS), Double A Power รวมงานด้านไฟฟ้ากำลัง อิเล็กทรอนิกส์ และซอฟต์แวร์',
+      'ชัยวัฒน์ คงเมือง วิศวกรระบบส่งและจำหน่ายไฟฟ้า (ETD) ที่บริษัท เนชั่นแนล เพาเวอร์ ซัพพลาย จำกัด (มหาชน) หรือ Double A Power รวมงานด้านไฟฟ้ากำลัง อิเล็กทรอนิกส์ และซอฟต์แวร์',
   },
 } as const satisfies Record<Lang, Record<string, string>>;

@@ -13,7 +13,7 @@ export interface TlGroup { id: string; title: string; entries: TlEntry[] }
 
 interface Copy {
   /** the lines under the name: job title, its field, "at", the company */
-  hero: { title: string; field: string; at: string; org: string };
+  hero: { title: string; field: string; at: string; org: string; group: string };
   email: string;
   resume: string;
   printResume: string;
@@ -28,7 +28,7 @@ interface Copy {
 
 const COPY: Record<Lang, Copy> = {
   en: {
-    hero: { title: 'ETD Engineer', field: '(Electrical Transmission & Distribution)', at: 'at', org: 'National Power Supply (NPS), Double A Power' },
+    hero: { title: 'ETD Engineer', field: '(Electrical Transmission & Distribution)', at: 'at', org: 'National Power Supply Public Company Limited', group: 'Double A Power, the energy company of the Double A group' },
     email: 'Email',
     resume: 'Resume',
     printResume: 'Print or save as PDF',
@@ -68,7 +68,7 @@ const COPY: Record<Lang, Copy> = {
     contactText: '',
   },
   th: {
-    hero: { title: 'ETD Engineer', field: '(Electrical Transmission & Distribution)', at: 'ที่', org: 'National Power Supply (NPS), Double A Power' },
+    hero: { title: 'ETD Engineer', field: '(Electrical Transmission & Distribution)', at: 'ที่', org: 'บริษัท เนชั่นแนล เพาเวอร์ ซัพพลาย จำกัด (มหาชน)', group: 'Double A Power บริษัทพลังงานในเครือ Double A' },
     email: 'อีเมล',
     resume: 'เรซูเม่',
     printResume: 'พิมพ์หรือบันทึกเป็น PDF',

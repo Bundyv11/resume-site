@@ -84,8 +84,8 @@ function phrases(run: string, lead = false): string[] {
   return out;
 }
 
-/** Names that never break inside: a line may end after "(NPS)," but not in "Double A / Power". */
-const KEEP = ['National Power Supply', 'Double A Power'];
+/** Names that never break inside: a line may end after "Supply" but not in "Double A / Power". */
+const KEEP = ['National Power Supply', 'Public Company Limited', 'Double A Power', 'Double A', 'จำกัด (มหาชน)'];
 
 function text(t: string): string {
   for (const k of KEEP) t = t.split(k).join(k.replace(/ /g, '\u00a0'));
