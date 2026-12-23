@@ -28,7 +28,7 @@ interface Copy {
 
 const COPY: Record<Lang, Copy> = {
   en: {
-    hero: { title: 'ETD Engineer', field: '(Electrical Transmission & Distribution)', at: 'at', org: 'National Power Supply Public Company Limited', group: 'Double A Power, the energy company of the Double A group' },
+    hero: { title: 'ETD Engineer', field: '(Electrical Transmission & Distribution)', at: 'at', org: 'National Power Supply Public Company Limited', group: 'Double A Power' },
     email: 'Email',
     resume: 'Resume',
     printResume: 'Print or save as PDF',
@@ -68,7 +68,7 @@ const COPY: Record<Lang, Copy> = {
     contactText: '',
   },
   th: {
-    hero: { title: 'ETD Engineer', field: '(Electrical Transmission & Distribution)', at: 'ที่', org: 'บริษัท เนชั่นแนล เพาเวอร์ ซัพพลาย จำกัด (มหาชน)', group: 'Double A Power บริษัทพลังงานในเครือ Double A' },
+    hero: { title: 'ETD Engineer', field: '(Electrical Transmission & Distribution)', at: 'ที่', org: 'บริษัท เนชั่นแนล เพาเวอร์ ซัพพลาย จำกัด (มหาชน)', group: 'Double A Power' },
     email: 'อีเมล',
     resume: 'เรซูเม่',
     printResume: 'พิมพ์หรือบันทึกเป็น PDF',
